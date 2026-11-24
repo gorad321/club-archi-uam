@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { exigerAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
@@ -32,6 +33,13 @@ export default async function PageAdmin() {
       <p className="mt-2 text-neutral-600">
         La validation des travaux, la gestion des comptes et des tags arriveront aux prochaines étapes.
       </p>
+
+      <Link
+        href="/admin/test-envoi"
+        className="mt-8 inline-block border border-neutral-900 px-4 py-2.5 text-sm font-medium hover:bg-neutral-100"
+      >
+        Tester l&apos;envoi de fichiers →
+      </Link>
 
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
         {stats.map((s) => (

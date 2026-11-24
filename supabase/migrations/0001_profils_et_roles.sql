@@ -139,6 +139,11 @@ create policy "Modifier son profil, ou tous si admin"
 -- Pas de policy insert/delete : les profils sont créés par le trigger
 -- et supprimés avec le compte (cascade).
 
+-- 7. Droits explicites (ne dépend pas du réglage automatique du projet)
+revoke all on public.profiles from anon;
+grant select, update on public.profiles to authenticated;
+grant execute on function public.is_admin(), public.is_membre_actif() to authenticated;
+
 -- =====================================================================
 -- APRÈS l'exécution : te passer admin (remplace l'email)
 -- update public.profiles set role = 'admin' where email = 'ton.email@uam.edu.sn';
