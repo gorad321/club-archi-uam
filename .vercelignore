@@ -1,0 +1,7 @@
+# Jamais envoyé à Vercel (les clés passent par « npm run deployer »)
+.env*
+!.env.local.example
+node_modules
+.next
+.vercel
+tsconfig.tsbuildinfo

@@ -8,7 +8,10 @@ import { S3Client } from "@aws-sdk/client-s3";
 
 function variable(nom: string): string {
   const v = process.env[nom];
-  if (!v) throw new Error(`Variable d'environnement manquante : ${nom} (voir .env.local.example)`);
+  if (!v)
+    throw new Error(
+      `Variable d'environnement manquante : ${nom} (voir .env.local.example)`,
+    );
   return v;
 }
 
@@ -56,4 +59,30 @@ export function assainirNomFichier(nom: string): string {
 
 export function nouvelleCleEnvoi(userId: string, nomFichier: string) {
   return `${prefixeEnvois(userId)}${crypto.randomUUID()}/${assainirNomFichier(nomFichier)}`;
+}
+
+/**
+ * Lien temporaire pour ouvrir (inline) ou télécharger (attachment) un fichier du bucket privé.
+ * À n'appeler qu'après avoir vérifié les droits de la personne.
+ */
+export async function urlSignee(
+  cle: string,
+  nom: string,
+  mode: "inline" | "attachment",
+  dureeS = 3600,
+  typeContenu?: string,
+) {
+  const { GetObjectCommand } = await import("@aws-sdk/client-s3");
+  const { getSignedUrl } = await import("@aws-sdk/s3-request-presigner");
+  const nomSur = nom.replace(/["\\\r\n]/g, "_");
+  return getSignedUrl(
+    b2(),
+    new GetObjectCommand({
+      Bucket: bucketB2(),
+      Key: cle,
+      ResponseContentDisposition: `${mode}; filename="${nomSur}"; filename*=UTF-8''${encodeURIComponent(nom)}`,
+      ...(typeContenu ? { ResponseContentType: typeContenu } : {}),
+    }),
+    { expiresIn: dureeS },
+  );
 }

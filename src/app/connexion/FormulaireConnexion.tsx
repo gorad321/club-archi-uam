@@ -12,10 +12,25 @@ export function FormulaireConnexion({ suivant }: { suivant: string }) {
     <form action={action} className="space-y-5">
       {etat?.erreur && <Message type="erreur">{etat.erreur}</Message>}
       <input type="hidden" name="suivant" value={suivant} />
-      <Champ label="Email" name="email" type="email" required autoComplete="email" />
-      <Champ label="Mot de passe" name="mot_de_passe" type="password" required autoComplete="current-password" />
+      <Champ
+        label="Email"
+        name="email"
+        type="email"
+        required
+        autoComplete="email"
+      />
+      <Champ
+        label="Mot de passe"
+        name="mot_de_passe"
+        type="password"
+        required
+        autoComplete="current-password"
+      />
       <div className="text-right">
-        <Link href="/mot-de-passe-oublie" className="text-sm text-neutral-600 underline underline-offset-4">
+        <Link
+          href="/mot-de-passe-oublie"
+          className="text-sm text-neutral-600 underline underline-offset-4"
+        >
           Mot de passe oublié ?
         </Link>
       </div>
@@ -24,7 +39,10 @@ export function FormulaireConnexion({ suivant }: { suivant: string }) {
       </Bouton>
       <p className="text-center text-sm text-neutral-600">
         Pas encore de compte ?{" "}
-        <Link href="/inscription" className="font-medium text-neutral-900 underline underline-offset-4">
+        <Link
+          href="/inscription"
+          className="font-medium text-neutral-900 underline underline-offset-4"
+        >
           Créer un compte
         </Link>
       </p>

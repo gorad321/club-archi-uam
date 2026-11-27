@@ -6,7 +6,10 @@ export const metadata: Metadata = { title: "Inscription" };
 
 export default function PageInscription() {
   return (
-    <CarteFormulaire titre="Créer un compte" sousTitre="Rejoins la plateforme du Club Architecture UAM.">
+    <CarteFormulaire
+      titre="Créer un compte"
+      sousTitre="Rejoins la plateforme du Club Architecture UAM."
+    >
       <FormulaireInscription />
     </CarteFormulaire>
   );

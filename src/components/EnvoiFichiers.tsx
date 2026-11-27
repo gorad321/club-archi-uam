@@ -16,13 +16,32 @@ import {
 import "@uppy/core/css/style.min.css";
 import "@uppy/dashboard/css/style.min.css";
 
-export type FichierEnvoye = { cle: string; nom: string; taille: number; typeMime: string };
+export type FichierEnvoye = {
+  cle: string;
+  nom: string;
+  taille: number;
+  typeMime: string;
+};
 
 type Props = {
   /** Appelé pour chaque fichier arrivé sur Backblaze. */
   onFichierEnvoye?: (f: FichierEnvoye) => void;
   hauteur?: number;
+  /** Envoi dès qu'un fichier est ajouté, puis retrait de la liste d'Uppy une fois arrivé. */
+  automatique?: boolean;
+  /** Identifiant unique si plusieurs zones d'envoi coexistent (sert aussi à la reprise). */
+  id?: string;
+  /** Restreint les formats acceptés (ex. [".dwg"] pour remplacer un DWG). */
+  typesAcceptes?: string[];
+  maxFichiers?: number;
+  note?: string;
 };
+
+/** Supprime de Backblaze un fichier envoyé mais pas encore rattaché à un travail. */
+export async function supprimerEnvoi(cle: string) {
+  const { url } = await signerRequete({ method: "DELETE", key: cle });
+  await fetch(url, { method: "DELETE" });
+}
 
 async function signerRequete(request: unknown) {
   const res = await fetch("/api/envois/signer", {
@@ -35,46 +54,76 @@ async function signerRequete(request: unknown) {
   return data;
 }
 
-function creerUppy() {
-  return new Uppy<Meta, AwsBody>({
-    id: "envoi-club-archi",
-    locale: French,
-    autoProceed: false,
-    restrictions: {
-      maxFileSize: TAILLE_MAX_OCTETS,
-      allowedFileTypes: EXTENSIONS_ACCEPTEES,
-    },
-  })
-    .use(AwsS3, {
-      // Petits fichiers : un seul envoi. Gros fichiers : morceaux de 10 Mo,
-      // renvoyés automatiquement si la connexion coupe.
-      shouldUseMultipart: (file) => (file.size ?? 0) > SEUIL_MULTIPART_OCTETS,
-      getChunkSize: () => TAILLE_MORCEAU_OCTETS,
-      limit: 3,
-      allowedMetaFields: false,
-      signRequest: signerRequete,
+function creerUppy(
+  automatique: boolean,
+  id: string,
+  typesAcceptes: string[],
+  maxFichiers: number | undefined,
+) {
+  return (
+    new Uppy<Meta, AwsBody>({
+      id,
+      locale: French,
+      autoProceed: automatique,
+      restrictions: {
+        maxFileSize: TAILLE_MAX_OCTETS,
+        allowedFileTypes: typesAcceptes,
+        maxNumberOfFiles: maxFichiers,
+      },
     })
-    // Garde l'état de l'envoi si l'onglet se ferme ; il suffit de rouvrir la page.
-    .use(GoldenRetriever, { expires: 24 * 60 * 60 * 1000 });
+      .use(AwsS3, {
+        // Petits fichiers : un seul envoi. Gros fichiers : morceaux de 10 Mo,
+        // renvoyés automatiquement si la connexion coupe.
+        shouldUseMultipart: (file) => (file.size ?? 0) > SEUIL_MULTIPART_OCTETS,
+        getChunkSize: () => TAILLE_MORCEAU_OCTETS,
+        limit: 3,
+        allowedMetaFields: false,
+        // Le serveur choisit le dossier final ; on lui transmet juste le nom d'origine
+        generateObjectKey: (file) => file.name ?? "fichier",
+        signRequest: signerRequete,
+      })
+      // Garde l'état de l'envoi si l'onglet se ferme ; il suffit de rouvrir la page.
+      .use(GoldenRetriever, { expires: 24 * 60 * 60 * 1000 })
+  );
 }
 
-export function EnvoiFichiers({ onFichierEnvoye, hauteur = 380 }: Props) {
-  const [uppy] = useState(creerUppy);
+export function EnvoiFichiers({
+  onFichierEnvoye,
+  hauteur = 380,
+  automatique = false,
+  id = "envoi-club-archi",
+  typesAcceptes = EXTENSIONS_ACCEPTEES,
+  maxFichiers,
+  note,
+}: Props) {
+  const [uppy] = useState(() =>
+    creerUppy(automatique, id, typesAcceptes, maxFichiers),
+  );
 
   useEffect(() => {
-    const surSucces = (file: UppyFile<Meta, AwsBody> | undefined, reponse: { body?: AwsBody }) => {
+    const surSucces = (
+      file: UppyFile<Meta, AwsBody> | undefined,
+      reponse: { body?: AwsBody },
+    ) => {
       if (!file) return;
       const cle = reponse.body?.key ?? file.s3Multipart?.key;
       if (!cle) return;
-      onFichierEnvoye?.({ cle, nom: file.name ?? "fichier", taille: file.size ?? 0, typeMime: file.type ?? "" });
+      onFichierEnvoye?.({
+        cle,
+        nom: file.name ?? "fichier",
+        taille: file.size ?? 0,
+        typeMime: file.type ?? "",
+      });
+      if (automatique) setTimeout(() => uppy.removeFile(file.id), 1200);
     };
     uppy.on("upload-success", surSucces);
     return () => {
       uppy.off("upload-success", surSucces);
     };
-  }, [uppy, onFichierEnvoye]);
+  }, [uppy, onFichierEnvoye, automatique]);
 
-  useEffect(() => () => uppy.destroy(), [uppy]);
+  // Pas de uppy.destroy() au démontage : en développement, React monte/démonte
+  // les composants deux fois (StrictMode) et l'instance détruite ne s'affichait plus.
 
   return (
     <Dashboard
@@ -82,7 +131,10 @@ export function EnvoiFichiers({ onFichierEnvoye, hauteur = 380 }: Props) {
       height={hauteur}
       width="100%"
       proudlyDisplayPoweredByUppy={false}
-      note={`DWG, DXF, RVT, SKP, 3DM, IFC, GLB, OBJ, PDF, images, cartes (shapefile en .zip), PPTX — 500 Mo max par fichier.`}
+      note={
+        note ??
+        "DWG, DXF, RVT, SKP, 3DM, IFC, GLB, OBJ, PDF, images, cartes (shapefile en .zip), PPTX — 500 Mo max par fichier."
+      }
     />
   );
 }

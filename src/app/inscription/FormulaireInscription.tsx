@@ -17,7 +17,12 @@ export function FormulaireInscription() {
     <form action={action} className="space-y-5">
       {etat?.erreur && <Message type="erreur">{etat.erreur}</Message>}
 
-      <Champ label="Nom complet" name="nom_complet" required autoComplete="name" />
+      <Champ
+        label="Nom complet"
+        name="nom_complet"
+        required
+        autoComplete="name"
+      />
 
       <Champ
         label="Email"
@@ -31,10 +36,14 @@ export function FormulaireInscription() {
           !emailSaisi ? (
             "Avec ton adresse @uam.edu.sn, tu as l'accès membre complet."
           ) : estUam ? (
-            <span className="text-emerald-700">Adresse UAM : accès membre complet (consulter, télécharger, proposer des travaux).</span>
+            <span className="text-emerald-700">
+              Adresse UAM : accès membre complet (consulter, télécharger,
+              proposer des travaux).
+            </span>
           ) : (
             <span className="text-amber-700">
-              Compte externe : tu pourras consulter les aperçus, mais pas télécharger ni proposer de travaux.
+              Compte externe : tu pourras consulter les aperçus, mais pas
+              télécharger ni proposer de travaux.
             </span>
           )
         }
@@ -73,7 +82,10 @@ export function FormulaireInscription() {
 
       <p className="text-center text-sm text-neutral-600">
         Déjà inscrit ?{" "}
-        <Link href="/connexion" className="font-medium text-neutral-900 underline underline-offset-4">
+        <Link
+          href="/connexion"
+          className="font-medium text-neutral-900 underline underline-offset-4"
+        >
           Se connecter
         </Link>
       </p>

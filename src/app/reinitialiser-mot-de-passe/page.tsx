@@ -5,7 +5,10 @@ import { reinitialiserMotDePasse } from "@/app/actions/auth";
 import { Bouton, CarteFormulaire, Champ, Message } from "@/components/ui";
 
 export default function PageReinitialiser() {
-  const [etat, action, enCours] = useActionState(reinitialiserMotDePasse, undefined);
+  const [etat, action, enCours] = useActionState(
+    reinitialiserMotDePasse,
+    undefined,
+  );
 
   return (
     <CarteFormulaire titre="Nouveau mot de passe">
@@ -20,7 +23,14 @@ export default function PageReinitialiser() {
           autoComplete="new-password"
           aide="Au moins 8 caractères."
         />
-        <Champ label="Confirmer" name="confirmation" type="password" required minLength={8} autoComplete="new-password" />
+        <Champ
+          label="Confirmer"
+          name="confirmation"
+          type="password"
+          required
+          minLength={8}
+          autoComplete="new-password"
+        />
         <Bouton type="submit" disabled={enCours}>
           {enCours ? "Enregistrement…" : "Enregistrer"}
         </Bouton>

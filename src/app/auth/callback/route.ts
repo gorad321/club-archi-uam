@@ -12,7 +12,8 @@ export async function GET(request: NextRequest) {
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
   const brut = searchParams.get("suivant") ?? "/compte";
-  const suivant = brut.startsWith("/") && !brut.startsWith("//") ? brut : "/compte";
+  const suivant =
+    brut.startsWith("/") && !brut.startsWith("//") ? brut : "/compte";
 
   const supabase = await createClient();
   let ok = false;
@@ -21,12 +22,16 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     ok = !error;
   } else if (tokenHash && type) {
-    const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    const { error } = await supabase.auth.verifyOtp({
+      type,
+      token_hash: tokenHash,
+    });
     ok = !error;
   }
 
   if (ok) {
-    const destination = type === "recovery" ? "/reinitialiser-mot-de-passe" : suivant;
+    const destination =
+      type === "recovery" ? "/reinitialiser-mot-de-passe" : suivant;
     return NextResponse.redirect(`${origin}${destination}`);
   }
 

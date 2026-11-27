@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 export type Role = "admin" | "membre" | "externe";
@@ -12,7 +13,6 @@ export type Profil = {
   annee_etude: string | null;
   role: Role;
   statut: "actif" | "bloque";
-  badge_enseignant: boolean;
   created_at: string;
 };
 
@@ -26,6 +26,8 @@ export const LIBELLES_ROLE: Record<Role, string> = {
 
 /** Profil de la personne connectée (ou null). Mis en cache pour la requête. */
 export const getProfilCourant = cache(async (): Promise<Profil | null> => {
+  // Données propres à chaque visiteur : jamais précalculées (Supabase utilise Date.now()).
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },
@@ -34,7 +36,7 @@ export const getProfilCourant = cache(async (): Promise<Profil | null> => {
 
   const { data } = await supabase
     .from("profiles")
-    .select("id, email, nom_complet, annee_etude, role, statut, badge_enseignant, created_at")
+    .select("id, email, nom_complet, annee_etude, role, statut, created_at")
     .eq("id", user.id)
     .single();
 

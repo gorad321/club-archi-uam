@@ -1,0 +1,238 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import Link from "next/link";
+import { getProfilCourant } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import {
+  chercherTravaux,
+  lireFiltres,
+  LOGICIELS_FILTRE,
+  mesFavorisIds,
+  PAR_PAGE,
+  type FiltresGalerie,
+} from "@/lib/galerie";
+import { ANNEES_ETUDE_LISTE, LIBELLES_TYPE } from "@/lib/fichiers";
+import { CarteTravail, GrilleTravaux } from "@/components/CarteTravail";
+
+export const metadata: Metadata = { title: "Galerie" };
+
+export default function PageGalerie({ searchParams }: PageProps<"/galerie">) {
+  return (
+    <div className="mx-auto w-full max-w-6xl px-6 py-14">
+      <h1 className="text-4xl font-semibold tracking-tight">Galerie</h1>
+      <p className="mt-2 text-neutral-600">
+        Les travaux de la filière, validés par le club.
+      </p>
+      <Suspense
+        fallback={<div className="mt-10 h-96 animate-pulse bg-neutral-100" />}
+      >
+        <Contenu searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+function lienAvec(
+  f: FiltresGalerie,
+  modif: Partial<Record<keyof FiltresGalerie, string | number | null>>,
+) {
+  const p = new URLSearchParams();
+  const fusion = { ...f, page: 1, ...modif } as Record<
+    string,
+    string | number | null
+  >;
+  for (const [k, v] of Object.entries(fusion)) {
+    if (v === null || v === "" || (k === "page" && v === 1)) continue;
+    p.set(k, String(v));
+  }
+  const s = p.toString();
+  return `/galerie${s ? `?${s}` : ""}`;
+}
+
+async function Contenu({
+  searchParams,
+}: {
+  searchParams: PageProps<"/galerie">["searchParams"];
+}) {
+  const profil = await getProfilCourant();
+  const f = lireFiltres(await searchParams);
+  const supabase = await createClient();
+
+  const [{ travaux, total }, { data: tags }, favoris] = await Promise.all([
+    chercherTravaux(f),
+    supabase.from("tags").select("id, nom").order("nom"),
+    mesFavorisIds(profil?.id ?? null),
+  ]);
+  const pages = Math.max(1, Math.ceil(total / PAR_PAGE));
+  const filtresActifs = !!(f.q || f.type || f.annee || f.logiciel || f.tag);
+
+  const puce = (actif: boolean) =>
+    `whitespace-nowrap border px-3 py-1.5 text-sm transition ${
+      actif
+        ? "border-neutral-900 bg-neutral-900 text-white"
+        : "border-neutral-300 hover:border-neutral-900"
+    }`;
+
+  return (
+    <div className="mt-8">
+      {/* Recherche + filtres (formulaire GET : fonctionne même sans JavaScript) */}
+      <form action="/galerie" className="flex flex-wrap gap-2">
+        {f.type && <input type="hidden" name="type" value={f.type} />}
+        {f.tag && <input type="hidden" name="tag" value={f.tag} />}
+        <input
+          name="q"
+          defaultValue={f.q}
+          placeholder="Rechercher un titre ou un tag…"
+          className="min-w-64 flex-1 border border-neutral-300 px-4 py-2.5 outline-none focus:border-neutral-900"
+        />
+        <select
+          name="annee"
+          defaultValue={f.annee ?? ""}
+          className="border border-neutral-300 bg-white px-3 py-2.5"
+        >
+          <option value="">Toutes les années</option>
+          {ANNEES_ETUDE_LISTE.map((a) => (
+            <option key={a} value={a}>
+              {a}
+            </option>
+          ))}
+        </select>
+        <select
+          name="logiciel"
+          defaultValue={f.logiciel ?? ""}
+          className="border border-neutral-300 bg-white px-3 py-2.5"
+        >
+          <option value="">Tous les logiciels</option>
+          {LOGICIELS_FILTRE.map((l) => (
+            <option key={l} value={l}>
+              {l}
+            </option>
+          ))}
+        </select>
+        <button
+          type="submit"
+          className="bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-700"
+        >
+          Filtrer
+        </button>
+      </form>
+
+      <div className="mt-5 flex gap-2 overflow-x-auto pb-1">
+        <Link href={lienAvec(f, { type: null })} className={puce(!f.type)}>
+          Tous les types
+        </Link>
+        {Object.entries(LIBELLES_TYPE).map(([cle, libelle]) => (
+          <Link
+            key={cle}
+            href={lienAvec(f, { type: f.type === cle ? null : cle })}
+            className={puce(f.type === cle)}
+          >
+            {libelle}
+          </Link>
+        ))}
+      </div>
+
+      {(tags ?? []).length > 0 && (
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+          {(tags ?? []).map((t) => (
+            <Link
+              key={t.id}
+              href={lienAvec(f, { tag: f.tag === t.id ? null : t.id })}
+              className={`whitespace-nowrap px-2.5 py-1 text-xs transition ${
+                f.tag === t.id
+                  ? "bg-neutral-900 text-white"
+                  : "bg-neutral-100 text-neutral-700 hover:bg-neutral-200"
+              }`}
+            >
+              # {t.nom}
+            </Link>
+          ))}
+        </div>
+      )}
+
+      <div className="mt-8 flex items-center justify-between text-sm text-neutral-500">
+        <p>
+          {total} travail{total > 1 ? "x" : ""}
+          {filtresActifs && " correspondant aux filtres"}
+        </p>
+        {filtresActifs && (
+          <Link
+            href="/galerie"
+            className="underline underline-offset-4 hover:text-neutral-900"
+          >
+            Effacer les filtres
+          </Link>
+        )}
+      </div>
+
+      {!profil && (
+        <p className="mt-4 border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-700">
+          Les aperçus sont floutés pour les visiteurs.{" "}
+          <Link
+            href="/connexion?suivant=/galerie"
+            className="font-medium underline underline-offset-4"
+          >
+            Connecte-toi
+          </Link>{" "}
+          ou{" "}
+          <Link
+            href="/inscription"
+            className="font-medium underline underline-offset-4"
+          >
+            crée un compte
+          </Link>{" "}
+          pour voir les travaux.
+        </p>
+      )}
+
+      <div className="mt-8">
+        {travaux.length === 0 ? (
+          <p className="border border-dashed border-neutral-300 p-12 text-center text-neutral-600">
+            {filtresActifs
+              ? "Aucun travail ne correspond à ces filtres."
+              : "Aucun travail validé pour l'instant."}
+          </p>
+        ) : (
+          <GrilleTravaux>
+            {travaux.map((t) => (
+              <CarteTravail
+                key={t.id}
+                t={t}
+                connecte={!!profil}
+                favori={profil ? favoris.has(t.id) : undefined}
+              />
+            ))}
+          </GrilleTravaux>
+        )}
+      </div>
+
+      {pages > 1 && (
+        <nav className="mt-12 flex items-center justify-center gap-4 text-sm">
+          {f.page > 1 ? (
+            <Link
+              href={lienAvec(f, { page: f.page - 1 })}
+              className="border border-neutral-300 px-4 py-2 hover:border-neutral-900"
+            >
+              ← Précédent
+            </Link>
+          ) : (
+            <span className="px-4 py-2 text-neutral-300">← Précédent</span>
+          )}
+          <span className="text-neutral-500">
+            Page {f.page} sur {pages}
+          </span>
+          {f.page < pages ? (
+            <Link
+              href={lienAvec(f, { page: f.page + 1 })}
+              className="border border-neutral-300 px-4 py-2 hover:border-neutral-900"
+            >
+              Suivant →
+            </Link>
+          ) : (
+            <span className="px-4 py-2 text-neutral-300">Suivant →</span>
+          )}
+        </nav>
+      )}
+    </div>
+  );
+}

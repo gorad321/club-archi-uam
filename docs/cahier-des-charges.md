@@ -31,8 +31,7 @@ rendus, présentations), avec une vitrine publique du club.
 | Favoris                          | Non                                   | Oui                         | Oui                                           | Oui                |
 | Espace admin                     | Non                                   | Non                         | Non                                           | Oui                |
 
-- Un admin peut **bloquer ou rétrograder** un compte et attribuer un
-  **badge « Enseignant »**.
+- Un admin peut **bloquer ou rétrograder** un compte.
 
 - Les enseignants ont une adresse @uam.edu.sn : ils entrent comme
   membres.
@@ -132,8 +131,7 @@ DXF et cartes sont réservées aux membres.
 
 - File de validation : en attente, validés, refusés.
 
-- Gestion des comptes : bloquer, rétrograder, promouvoir admin, badge
-  enseignant.
+- Gestion des comptes : bloquer, rétrograder, promouvoir admin.
 
 - Gestion des tags et de la taille maximale des fichiers.
 

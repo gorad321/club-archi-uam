@@ -16,3 +16,78 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+/* Textes de la vitrine (rendus depuis le Markdown écrit par les admins) */
+.contenu-vitrine {
+  color: #262626;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+.contenu-vitrine > * + * {
+  margin-top: 1em;
+}
+.contenu-vitrine h1,
+.contenu-vitrine h2 {
+  margin-top: 2em;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+  color: #111;
+}
+.contenu-vitrine h3 {
+  margin-top: 1.6em;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #111;
+}
+.contenu-vitrine > :first-child {
+  margin-top: 0;
+}
+.contenu-vitrine strong {
+  font-weight: 600;
+  color: #111;
+}
+.contenu-vitrine a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.contenu-vitrine ul {
+  list-style: disc;
+  padding-left: 1.4em;
+}
+.contenu-vitrine ol {
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+.contenu-vitrine li + li {
+  margin-top: 0.35em;
+}
+.contenu-vitrine blockquote {
+  border-left: 2px solid #d4d4d4;
+  padding-left: 1em;
+  color: #525252;
+}
+.contenu-vitrine table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+.contenu-vitrine th,
+.contenu-vitrine td {
+  border-bottom: 1px solid #e5e5e5;
+  padding: 0.55em 0.75em 0.55em 0;
+  text-align: left;
+  vertical-align: top;
+}
+.contenu-vitrine th {
+  font-weight: 600;
+  color: #111;
+}
+.contenu-vitrine hr {
+  border-color: #e5e5e5;
+  margin: 2em 0;
+}
+.contenu-vitrine img {
+  max-width: 100%;
+}
