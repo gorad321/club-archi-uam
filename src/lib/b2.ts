@@ -7,7 +7,7 @@ import { S3Client } from "@aws-sdk/client-s3";
  */
 
 function variable(nom: string): string {
-  const v = process.env[nom];
+  const v = process.env[nom]?.trim(); // .trim() : retours chariot Windows éventuels
   if (!v)
     throw new Error(
       `Variable d'environnement manquante : ${nom} (voir .env.local.example)`,

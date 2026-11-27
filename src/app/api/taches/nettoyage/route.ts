@@ -8,7 +8,7 @@ import { releverEtAlerter } from "@/lib/stockage";
  * Vercel envoie automatiquement l'en-tête « Authorization: Bearer <CRON_SECRET> ».
  */
 export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET;
+  const secret = process.env.CRON_SECRET?.trim();
   if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ erreur: "Non autorisé" }, { status: 401 });
   }

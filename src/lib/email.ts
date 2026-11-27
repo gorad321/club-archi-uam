@@ -18,26 +18,29 @@ import {
 
 export function emailConfigure() {
   return !!(
-    process.env.SMTP_HOST &&
-    process.env.SMTP_USER &&
-    process.env.SMTP_PASS
+    process.env.SMTP_HOST?.trim() &&
+    process.env.SMTP_USER?.trim() &&
+    process.env.SMTP_PASS?.trim()
   );
 }
 
 function transport() {
-  const port = Number(process.env.SMTP_PORT) || 465;
+  const port = Number(process.env.SMTP_PORT?.trim()) || 465;
   return nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
+    host: process.env.SMTP_HOST?.trim(),
     port,
     secure: port === 465,
-    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+    auth: {
+      user: process.env.SMTP_USER?.trim(),
+      pass: process.env.SMTP_PASS?.trim(),
+    },
   });
 }
 
 function clientService() {
   return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    process.env.NEXT_PUBLIC_SUPABASE_URL!.trim(),
+    process.env.SUPABASE_SERVICE_ROLE_KEY!.trim(),
     {
       auth: { persistSession: false, autoRefreshToken: false },
     },
@@ -45,10 +48,9 @@ function clientService() {
 }
 
 function urlSite() {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(
-    /\/$/,
-    "",
-  );
+  return (
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? "http://localhost:3000"
+  ).replace(/\/$/, "");
 }
 
 function echapper(t: string) {
@@ -105,7 +107,7 @@ async function envoyer(
   if (destinataires.length === 0) return;
   try {
     await transport().sendMail({
-      from: `"Club Architecture UAM" <${process.env.EMAIL_EXPEDITEUR ?? process.env.SMTP_USER}>`,
+      from: `"Club Architecture UAM" <${process.env.EMAIL_EXPEDITEUR?.trim() ?? process.env.SMTP_USER?.trim()}>`,
       bcc: destinataires, // les admins ne voient pas les adresses des autres
       subject: sujet,
       html,

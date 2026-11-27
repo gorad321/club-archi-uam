@@ -20,8 +20,8 @@ const JOURS_CORBEILLE = 10;
 const JOURS_ORPHELINS = 7;
 
 function clientService() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const cle = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const cle = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !cle)
     throw new Error("SUPABASE_SERVICE_ROLE_KEY manquante dans .env.local");
   return createClient(url, cle, {

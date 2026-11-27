@@ -9,8 +9,8 @@ import { ANNEES_ETUDE } from "@/lib/auth";
 export type EtatFormulaire = { erreur?: string; succes?: string } | undefined;
 
 async function getOrigin() {
-  if (process.env.NEXT_PUBLIC_SITE_URL)
-    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
+  if (process.env.NEXT_PUBLIC_SITE_URL?.trim())
+    return process.env.NEXT_PUBLIC_SITE_URL.trim().replace(/\/$/, "");
   const h = await headers();
   const host = h.get("x-forwarded-host") ?? h.get("host");
   const proto =
@@ -40,6 +40,7 @@ function traduireErreur(message: string) {
     return "Trop de tentatives. Réessaie dans quelques minutes.";
   if (m.includes("same password") || m.includes("different from the old"))
     return "Le nouveau mot de passe doit être différent de l'ancien.";
+  console.error("[auth] erreur non traduite :", message);
   return "Une erreur est survenue. Réessaie.";
 }
 
