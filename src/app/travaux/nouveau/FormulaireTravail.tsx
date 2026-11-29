@@ -23,6 +23,14 @@ import {
   infoFichier,
   LIBELLES_TYPE,
 } from "@/lib/fichiers";
+import {
+  anneesUniversitaires,
+  anneeUniversitaireCourante,
+  categoriesPermises,
+  CATEGORIES_TRAVAIL,
+  LOGICIEL_OBLIGATOIRE,
+  type CategorieTravail,
+} from "@/lib/archives";
 
 const EnvoiFichiers = dynamic(
   () => import("@/components/EnvoiFichiers").then((m) => m.EnvoiFichiers),
@@ -42,6 +50,9 @@ type Tag = { id: string; nom: string };
 const CLE_BROUILLON = "brouillon-travail-v1";
 
 type Brouillon = {
+  categorie?: CategorieTravail;
+  matiere?: string;
+  anneeUniversitaire?: string;
   titre?: string;
   description?: string;
   logicielSaisi?: string | null;
@@ -63,9 +74,11 @@ function lireBrouillon(): Brouillon | null {
 export function FormulaireTravail({
   tags,
   anneeParDefaut,
+  estAdmin,
 }: {
   tags: Tag[];
   anneeParDefaut: string | null;
+  estAdmin: boolean;
 }) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
@@ -74,6 +87,14 @@ export function FormulaireTravail({
   // Brouillon : si la page est rechargée, on retrouve le formulaire et les fichiers déjà envoyés.
   // (Ce composant n'est rendu que dans le navigateur : localStorage est disponible.)
   const [b] = useState(lireBrouillon);
+  const permises = categoriesPermises(estAdmin);
+  const [categorie, setCategorie] = useState<CategorieTravail>(
+    b?.categorie && permises.includes(b.categorie) ? b.categorie : "projet",
+  );
+  const [matiere, setMatiere] = useState<string>(b?.matiere ?? "");
+  const [anneeUniversitaire, setAnneeUniversitaire] = useState<string>(
+    b?.anneeUniversitaire ?? anneeUniversitaireCourante(),
+  );
   const [titre, setTitre] = useState<string>(b?.titre ?? "");
   const [description, setDescription] = useState<string>(b?.description ?? "");
   const [logicielSaisi, setLogicielSaisi] = useState<string | null>(
@@ -96,6 +117,9 @@ export function FormulaireTravail({
       localStorage.setItem(
         CLE_BROUILLON,
         JSON.stringify({
+          categorie,
+          matiere,
+          anneeUniversitaire,
           titre,
           description,
           logicielSaisi,
@@ -108,6 +132,9 @@ export function FormulaireTravail({
       );
     } catch {}
   }, [
+    categorie,
+    matiere,
+    anneeUniversitaire,
     titre,
     description,
     logicielSaisi,
@@ -143,7 +170,7 @@ export function FormulaireTravail({
           ),
         );
     }
-  }, []);
+  }, [setCouverture, setFichiers]);
 
   async function retirer(cle: string) {
     setFichiers((liste) =>
@@ -190,6 +217,9 @@ export function FormulaireTravail({
     setErreur(null);
     demarrer(async () => {
       const r = await proposerTravail({
+        categorie,
+        matiere,
+        anneeUniversitaire,
         titre,
         description,
         logiciel,
@@ -234,8 +264,35 @@ export function FormulaireTravail({
         <h2 className="text-xs font-medium uppercase tracking-[0.15em] text-neutral-500">
           1 · Informations
         </h2>
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium text-neutral-800">
+            Catégorie
+          </legend>
+          <div className="flex flex-wrap gap-2">
+            {permises.map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCategorie(c)}
+                aria-pressed={categorie === c}
+                className={`border px-3 py-1.5 text-sm transition ${
+                  categorie === c
+                    ? "border-neutral-900 bg-neutral-900 text-white"
+                    : "border-neutral-300 hover:border-neutral-900"
+                }`}
+              >
+                {CATEGORIES_TRAVAIL[c].label}
+              </button>
+            ))}
+          </div>
+          {!estAdmin && (
+            <p className="mt-1.5 text-xs text-neutral-500">
+              Les cours sont publiés par les admins.
+            </p>
+          )}
+        </fieldset>
         <Champ
-          label="Titre du travail"
+          label={categorie === "projet" ? "Nom du projet" : "Titre"}
           value={titre}
           onChange={(e) => setTitre(e.target.value)}
           required
@@ -257,19 +314,45 @@ export function FormulaireTravail({
         </label>
         <div className="grid gap-5 sm:grid-cols-2">
           <Champ
-            label="Logiciel(s) utilisé(s)"
-            value={logiciel}
-            onChange={(e) => setLogicielSaisi(e.target.value)}
-            required
-            aide="Deviné à partir des fichiers, modifiable."
+            label="Matière (facultatif)"
+            value={matiere}
+            onChange={(e) => setMatiere(e.target.value)}
+            maxLength={120}
+            placeholder="Ex. : Atelier de projet, Urbanisme"
           />
           <ChampSelect
-            label="Année d'étude"
+            label="Année universitaire"
+            value={anneeUniversitaire}
+            onChange={(e) => setAnneeUniversitaire(e.target.value)}
+            required
+          >
+            {anneesUniversitaires().map((a) => (
+              <option key={a} value={a}>
+                {a}
+              </option>
+            ))}
+          </ChampSelect>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Champ
+            label={
+              LOGICIEL_OBLIGATOIRE.has(categorie)
+                ? "Logiciel(s) utilisé(s)"
+                : "Logiciel(s) utilisé(s) (facultatif)"
+            }
+            value={logiciel}
+            onChange={(e) => setLogicielSaisi(e.target.value)}
+            required={LOGICIEL_OBLIGATOIRE.has(categorie)}
+            maxLength={120}
+            aide="Deviné à partir des fichiers, modifiable. Sépare-les par des virgules."
+          />
+          <ChampSelect
+            label="Niveau"
             value={annee}
             onChange={(e) => setAnnee(e.target.value)}
             required
           >
-            <option value="">— Choisir —</option>
+            <option value="">Choisir…</option>
             {ANNEES_ETUDE_LISTE.map((a) => (
               <option key={a} value={a}>
                 {a}
@@ -388,7 +471,7 @@ export function FormulaireTravail({
                         }
                         className="border border-neutral-300 px-2 py-1"
                       >
-                        <option value="">— aucun (fichier normal) —</option>
+                        <option value="">Aucun (fichier normal)</option>
                         {fermes.map((c) => (
                           <option key={c.cle} value={c.cle}>
                             {c.nom}

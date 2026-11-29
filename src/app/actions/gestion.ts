@@ -17,6 +17,11 @@ import {
   FORMATS_APERCU,
   infoFichier,
 } from "@/lib/fichiers";
+import {
+  estAnneeUniversitaire,
+  estCategorieTravail,
+  LOGICIEL_OBLIGATOIRE,
+} from "@/lib/archives";
 
 /**
  * Gestion d'un travail existant par son auteur (ou un admin) : infos, fichiers,
@@ -46,7 +51,7 @@ function rafraichir(travailId: string) {
   revalidatePath(`/travaux/${travailId}`);
   revalidatePath(`/travaux/${travailId}/modifier`);
   revalidatePath("/mes-travaux");
-  revalidatePath("/galerie");
+  revalidatePath("/archives");
   revalidatePath("/admin", "layout");
 }
 
@@ -66,6 +71,9 @@ async function contexte() {
 // ---------------------------------------------------------------- Informations
 
 export type InfosTravail = {
+  categorie: string;
+  matiere: string;
+  anneeUniversitaire: string;
   titre: string;
   description: string;
   logiciel: string;
@@ -102,10 +110,19 @@ export async function modifierInfosTravail(
       ok: false,
       erreur: "Description trop longue (5 000 caractères max).",
     };
-  if (logiciel.length < 2)
+  const categorie = String(i.categorie ?? "projet");
+  const matiere = String(i.matiere ?? "").trim().slice(0, 120);
+  const anneeUniversitaire = String(i.anneeUniversitaire ?? "");
+  if (!estCategorieTravail(categorie))
+    return { ok: false, erreur: "Choisis une catégorie." };
+  if (anneeUniversitaire && !estAnneeUniversitaire(anneeUniversitaire))
+    return { ok: false, erreur: "Année universitaire invalide." };
+  if (logiciel.length > 120)
+    return { ok: false, erreur: "La liste des logiciels est trop longue." };
+  if (LOGICIEL_OBLIGATOIRE.has(categorie) && logiciel.length < 2)
     return { ok: false, erreur: "Indique le logiciel utilisé." };
   if (!(ANNEES_ETUDE_LISTE as readonly string[]).includes(i.anneeEtude))
-    return { ok: false, erreur: "Choisis l'année d'étude." };
+    return { ok: false, erreur: "Choisis le niveau." };
   if (tags.length === 0)
     return { ok: false, erreur: "Choisis au moins un tag." };
   if (!i.couvertureId || !UUID.test(i.couvertureId))
@@ -119,6 +136,9 @@ export async function modifierInfosTravail(
       description: description || null,
       logiciel,
       annee_etude: i.anneeEtude,
+      categorie,
+      matiere: matiere || null,
+      annee_universitaire: anneeUniversitaire || null,
       coauteurs,
       couverture_id: i.couvertureId,
     })

@@ -23,6 +23,17 @@ body {
   font-size: 1.0625rem;
   line-height: 1.75;
 }
+/* Texte de bienvenue de l'accueil : plus grand, la dernière ligne en accroche */
+.contenu-vitrine.contenu-accueil {
+  font-size: 1.125rem;
+  color: #525252;
+}
+.contenu-vitrine.contenu-accueil strong {
+  display: inline-block;
+  margin-top: 0.5em;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+}
 .contenu-vitrine > * + * {
   margin-top: 1em;
 }

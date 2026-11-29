@@ -9,6 +9,7 @@ const LIENS = [
   { href: "/admin/comptes", label: "Comptes" },
   { href: "/admin/tags", label: "Tags" },
   { href: "/admin/vitrine", label: "Vitrine" },
+  { href: "/admin/messages", label: "Messages" },
   { href: "/admin/stockage", label: "Stockage" },
   { href: "/admin/journal", label: "Journal" },
 ];

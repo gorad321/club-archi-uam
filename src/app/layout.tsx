@@ -7,11 +7,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Club Architecture UAM",
-    template: "%s · Club Architecture UAM",
+    default: "Communauté d'Architecture UAM",
+    template: "%s · Communauté d'Architecture UAM",
   },
   description:
-    "Plateforme de stockage et vitrine des travaux du Club Architecture de l'Université Amadou Mahtar Mbow.",
+    "Archives et vitrine de la Communauté d'Architecture de l'Université Amadou-Mahtar-Mbow : projets, cours, exposés et ressources, de la L1 au Master.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -26,8 +26,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <footer className="border-t border-neutral-200 py-8 text-xs text-neutral-500">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6">
-            <p>Club Architecture · Université Amadou Mahtar Mbow</p>
+            <p>Communauté d&apos;Architecture · Université Amadou-Mahtar-Mbow</p>
             <nav className="flex flex-wrap gap-x-5 gap-y-2">
+              <Link href="/archives" className="hover:text-neutral-900">
+                Archives
+              </Link>
               <Link href="/le-club" className="hover:text-neutral-900">
                 Le club
               </Link>

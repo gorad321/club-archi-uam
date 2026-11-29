@@ -18,6 +18,11 @@ import {
   infoFichier,
   TAILLE_MAX_OCTETS,
 } from "@/lib/fichiers";
+import {
+  estAnneeUniversitaire,
+  estCategorieTravail,
+  LOGICIEL_OBLIGATOIRE,
+} from "@/lib/archives";
 
 export type FichierPropose = {
   cle: string;
@@ -27,6 +32,9 @@ export type FichierPropose = {
 };
 
 export type TravailPropose = {
+  categorie: string;
+  matiere: string;
+  anneeUniversitaire: string;
   titre: string;
   description: string;
   logiciel: string;
@@ -77,7 +85,18 @@ export async function proposerTravail(
       ok: false,
       erreur: "La description est trop longue (5 000 caractères max).",
     };
-  if (logiciel.length < 2)
+  const categorie = String(t.categorie ?? "projet");
+  const matiere = String(t.matiere ?? "").trim().slice(0, 120);
+  const anneeUniversitaire = String(t.anneeUniversitaire ?? "");
+  if (!estCategorieTravail(categorie))
+    return { ok: false, erreur: "Choisis une catégorie." };
+  if (categorie === "cours" && profil.role !== "admin")
+    return { ok: false, erreur: "Seuls les admins peuvent publier un cours." };
+  if (!estAnneeUniversitaire(anneeUniversitaire))
+    return { ok: false, erreur: "Choisis l'année universitaire." };
+  if (logiciel.length > 120)
+    return { ok: false, erreur: "La liste des logiciels est trop longue." };
+  if (LOGICIEL_OBLIGATOIRE.has(categorie) && logiciel.length < 2)
     return { ok: false, erreur: "Indique le logiciel utilisé." };
   if (!(ANNEES_ETUDE_LISTE as readonly string[]).includes(anneeEtude))
     return { ok: false, erreur: "Choisis ton année d'étude." };
@@ -216,6 +235,9 @@ export async function proposerTravail(
       description,
       logiciel,
       annee_etude: anneeEtude,
+      categorie,
+      matiere,
+      annee_universitaire: anneeUniversitaire,
       coauteurs,
       tags,
       fichiers: lignes,

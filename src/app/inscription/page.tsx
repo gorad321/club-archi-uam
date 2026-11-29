@@ -8,7 +8,7 @@ export default function PageInscription() {
   return (
     <CarteFormulaire
       titre="Créer un compte"
-      sousTitre="Rejoins la plateforme du Club Architecture UAM."
+      sousTitre="Rejoins la Communauté d'Architecture de l'UAM."
     >
       <FormulaireInscription />
     </CarteFormulaire>

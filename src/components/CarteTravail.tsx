@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { CarteTravailDonnees } from "@/lib/galerie";
 import { LIBELLES_TYPE } from "@/lib/fichiers";
+import { CATEGORIES_TRAVAIL } from "@/lib/archives";
 import { BoutonFavori } from "./BoutonFavori";
 
 /**
@@ -46,6 +47,11 @@ export function CarteTravail({
             </span>
           </div>
         )}
+        {t.categorie && t.categorie !== "projet" && (
+          <span className="absolute left-3 top-3 bg-neutral-900 px-2 py-0.5 text-xs font-medium tracking-wide text-white">
+            {CATEGORIES_TRAVAIL[t.categorie]?.label}
+          </span>
+        )}
         {connecte && favori !== undefined && (
           <div className="absolute right-3 top-3">
             <BoutonFavori travailId={t.id} favori={favori} />
@@ -57,7 +63,7 @@ export function CarteTravail({
           {t.titre}
         </h3>
         <p className="text-sm text-neutral-500">
-          {t.auteur_nom} · {t.annee_etude}
+          {[t.auteur_nom, t.annee_etude, t.matiere].filter(Boolean).join(" · ")}
         </p>
         <p className="text-xs uppercase tracking-[0.08em] text-neutral-400">
           {t.types.map((ty) => LIBELLES_TYPE[ty]).join(" · ")}

@@ -73,13 +73,13 @@ function gabarit(
     .join("");
   return `<!doctype html><html><body style="margin:0;background:#f5f5f5;font-family:Arial,Helvetica,sans-serif">
   <div style="max-width:560px;margin:24px auto;background:#fff;border:1px solid #e5e5e5">
-    <div style="padding:20px 28px;border-bottom:1px solid #e5e5e5;font-size:13px;letter-spacing:3px;font-weight:bold">CLUB ARCHITECTURE <span style="color:#888;font-weight:normal">UAM</span></div>
+    <div style="padding:20px 28px;border-bottom:1px solid #e5e5e5;font-size:13px;letter-spacing:3px;font-weight:bold">COMMUNAUTÉ D'ARCHITECTURE <span style="color:#888;font-weight:normal">UAM</span></div>
     <div style="padding:28px">
       <h1 style="margin:0 0 16px;font-size:20px;color:#111">${titre}</h1>
       ${corps}
       <a href="${bouton.lien}" style="display:inline-block;margin-top:8px;background:#111;color:#fff;text-decoration:none;padding:12px 20px;font-size:14px">${bouton.texte}</a>
     </div>
-    <div style="padding:16px 28px;border-top:1px solid #e5e5e5;color:#999;font-size:12px">Email automatique envoyé aux admins du club.</div>
+    <div style="padding:16px 28px;border-top:1px solid #e5e5e5;color:#999;font-size:12px">Email automatique envoyé aux admins de la communauté.</div>
   </div></body></html>`;
 }
 
@@ -107,7 +107,7 @@ async function envoyer(
   if (destinataires.length === 0) return;
   try {
     await transport().sendMail({
-      from: `"Club Architecture UAM" <${process.env.EMAIL_EXPEDITEUR?.trim() ?? process.env.SMTP_USER?.trim()}>`,
+      from: `"Communauté d'Architecture UAM" <${process.env.EMAIL_EXPEDITEUR?.trim() ?? process.env.SMTP_USER?.trim()}>`,
       bcc: destinataires, // les admins ne voient pas les adresses des autres
       subject: sujet,
       html,
@@ -133,7 +133,7 @@ export async function prevenirNouveauTravail(t: {
       "Nouveau travail à valider",
       [
         `<strong>${echapper(t.auteur)}</strong> vient de proposer « ${echapper(t.titre)} ».`,
-        "Il attend ta validation avant d'apparaître dans la galerie.",
+        "Il attend ta validation avant d'apparaître dans les archives.",
       ],
       { texte: "Ouvrir la file de validation", lien },
     ),
@@ -214,5 +214,31 @@ export async function prevenirStockage(palierGo: number, octets: number) {
       lien,
     }),
     `${lignes.map((l) => l.replace(/<[^>]+>/g, "")).join(" ")} ${lien}`,
+  );
+}
+
+/** Quelqu'un a écrit via le formulaire de contact. */
+export async function prevenirMessageContact(m: {
+  nom: string;
+  email: string;
+  objet: string;
+  message: string;
+}) {
+  const lien = `${urlSite()}/admin/messages`;
+  const extrait = m.message.length > 600 ? `${m.message.slice(0, 600)}…` : m.message;
+  await envoyer(
+    await emailsAdmins(),
+    `Nouveau message : ${m.objet}`,
+    gabarit(
+      "Nouveau message depuis la page Contact",
+      [
+        `<strong>${echapper(m.nom)}</strong> (${echapper(m.email)}) a écrit :`,
+        `<em>${echapper(m.objet)}</em>`,
+        echapper(extrait).replace(/\n/g, "<br>"),
+        "Pour répondre, écris directement à son adresse e-mail.",
+      ],
+      { texte: "Voir les messages", lien },
+    ),
+    `${m.nom} (${m.email}) a écrit : ${m.objet}\n\n${extrait}\n\n${lien}`,
   );
 }

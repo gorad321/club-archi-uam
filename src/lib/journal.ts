@@ -38,6 +38,13 @@ export const LIBELLES_ACTION: Record<string, string> = {
   actualite_depubliee: "a dépublié une actualité",
   actualite_modifiee: "a modifié une actualité",
   actualite_supprimee: "a supprimé une actualité",
+  missions_modifiees: "a modifié les missions du club",
+  album_cree: "a créé un album photos",
+  album_publie: "a publié un album photos",
+  album_modifie: "a modifié un album photos",
+  album_supprime: "a supprimé un album photos",
+  coordonnees_modifiees: "a modifié les coordonnées",
+  message_recu: "a reçu un message via la page Contact",
 };
 
 export const CATEGORIES: { cle: string; label: string; actions: string[] }[] = [
@@ -91,6 +98,13 @@ export const CATEGORIES: { cle: string; label: string; actions: string[] }[] = [
       "actualite_depubliee",
       "actualite_modifiee",
       "actualite_supprimee",
+      "missions_modifiees",
+      "album_cree",
+      "album_publie",
+      "album_modifie",
+      "album_supprime",
+      "coordonnees_modifiees",
+      "message_recu",
     ],
   },
 ];
@@ -110,7 +124,9 @@ export function detailJournal(l: LigneJournal): string | null {
     return `${d.ancien} → ${d.fichier} (version ${d.version})`;
   if (d.fichier) return String(d.fichier);
   if (d.page) return String(d.page);
+  if (l.action === "message_recu") return `${d.nom} : ${d.objet}`;
   if (d.nom) return String(d.nom);
   if (d.actualite) return String(d.actualite);
+  if (d.album) return String(d.album);
   return null;
 }

@@ -80,6 +80,40 @@ export async function inscription(
   redirect(`/inscription/verifie-ton-email?email=${encodeURIComponent(email)}`);
 }
 
+/** Renvoie le lien de confirmation d'inscription. */
+export async function renvoyerConfirmation(
+  _: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const email = String(formData.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return { erreur: "Adresse email invalide." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: {
+      emailRedirectTo: `${await getOrigin()}/auth/callback?suivant=/compte`,
+    },
+  });
+  if (error) {
+    const m = error.message.toLowerCase();
+    if (m.includes("security purposes") || m.includes("rate limit"))
+      return {
+        erreur:
+          "Un email vient déjà d'être envoyé. Attends une minute avant de redemander.",
+      };
+    return { erreur: traduireErreur(error.message) };
+  }
+  // Même message que le compte existe ou non (ne révèle pas qui est inscrit)
+  return {
+    succes:
+      "C'est fait. Si cette adresse attend une confirmation, un nouveau lien vient d'y être envoyé.",
+  };
+}
+
 export async function connexion(
   _: EtatFormulaire,
   formData: FormData,
@@ -95,7 +129,14 @@ export async function connexion(
     email,
     password: motDePasse,
   });
-  if (error) return { erreur: traduireErreur(error.message) };
+  if (error) {
+    // Email pas encore confirmé : on propose de renvoyer le lien
+    if (error.message.toLowerCase().includes("email not confirmed"))
+      redirect(
+        `/inscription/verifie-ton-email?email=${encodeURIComponent(email)}&non-confirme=1`,
+      );
+    return { erreur: traduireErreur(error.message) };
+  }
 
   const { data: profil } = await supabase
     .from("profiles")

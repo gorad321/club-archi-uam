@@ -46,9 +46,9 @@ async function Contenu() {
     return (
       <div className="mt-10 border border-dashed border-neutral-300 p-12 text-center text-neutral-600">
         Aucun favori pour l&apos;instant. Clique sur le cœur d&apos;un travail
-        dans la{" "}
-        <Link href="/galerie" className="underline underline-offset-4">
-          galerie
+        dans les{" "}
+        <Link href="/archives" className="underline underline-offset-4">
+          archives
         </Link>{" "}
         pour le retrouver ici.
       </div>

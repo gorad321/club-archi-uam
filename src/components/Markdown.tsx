@@ -5,9 +5,15 @@ import remarkGfm from "remark-gfm";
  * Texte mis en forme écrit par les admins (titres, gras, listes, liens, tableaux).
  * Le HTML brut est ignoré : aucun script ne peut être glissé dans une page.
  */
-export function Markdown({ texte }: { texte: string }) {
+export function Markdown({
+  texte,
+  className = "",
+}: {
+  texte: string;
+  className?: string;
+}) {
   return (
-    <div className="contenu-vitrine">
+    <div className={`contenu-vitrine ${className}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{

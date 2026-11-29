@@ -5,6 +5,7 @@ import {
   LIBELLES_TYPE,
   type TypeFichier,
 } from "@/lib/fichiers";
+import { estCategorieTravail, type CategorieTravail } from "@/lib/archives";
 
 export type CarteTravailDonnees = {
   id: string;
@@ -12,6 +13,9 @@ export type CarteTravailDonnees = {
   auteur_nom: string;
   annee_etude: string;
   logiciel: string;
+  categorie: CategorieTravail;
+  matiere: string | null;
+  annee_universitaire: string | null;
   valide_le: string | null;
   updated_at: string;
   tags: string[];
@@ -20,6 +24,7 @@ export type CarteTravailDonnees = {
 
 export type FiltresGalerie = {
   q: string;
+  categorie: CategorieTravail | null;
   type: TypeFichier | null;
   annee: string | null;
   logiciel: string | null;
@@ -51,6 +56,9 @@ export function lireFiltres(
   const type = s("type") as TypeFichier;
   return {
     q: s("q").slice(0, 80),
+    categorie: estCategorieTravail(s("categorie"))
+      ? (s("categorie") as CategorieTravail)
+      : null,
     type: type in LIBELLES_TYPE ? type : null,
     annee: (ANNEES_ETUDE_LISTE as readonly string[]).includes(s("annee"))
       ? s("annee")
@@ -67,6 +75,9 @@ type LigneBrute = {
   auteur_nom: string;
   annee_etude: string;
   logiciel: string;
+  categorie: CategorieTravail;
+  matiere: string | null;
+  annee_universitaire: string | null;
   valide_le: string | null;
   updated_at: string;
   travail_tags: { tags: { nom: string } | null }[];
@@ -74,7 +85,7 @@ type LigneBrute = {
 };
 
 const COLONNES =
-  "id, titre, auteur_nom, annee_etude, logiciel, valide_le, updated_at, travail_tags(tags(nom)), fichiers!fichiers_travail_id_fkey(type)";
+  "id, titre, auteur_nom, annee_etude, logiciel, categorie, matiere, annee_universitaire, valide_le, updated_at, travail_tags(tags(nom)), fichiers!fichiers_travail_id_fkey(type)";
 
 export function versCarte(t: LigneBrute): CarteTravailDonnees {
   return {
@@ -83,6 +94,9 @@ export function versCarte(t: LigneBrute): CarteTravailDonnees {
     auteur_nom: t.auteur_nom,
     annee_etude: t.annee_etude,
     logiciel: t.logiciel,
+    categorie: t.categorie,
+    matiere: t.matiere,
+    annee_universitaire: t.annee_universitaire,
     valide_le: t.valide_le,
     updated_at: t.updated_at,
     tags: t.travail_tags
@@ -150,14 +164,18 @@ export async function chercherTravaux(f: FiltresGalerie) {
     .range((f.page - 1) * PAR_PAGE, f.page * PAR_PAGE - 1);
 
   if (ids !== null) requete = requete.in("id", ids);
+  if (f.categorie) requete = requete.eq("categorie", f.categorie);
   if (f.annee) requete = requete.eq("annee_etude", f.annee);
   if (f.logiciel) requete = requete.ilike("logiciel", `%${f.logiciel}%`);
   if (f.q) {
     const motif = `%${f.q.replace(/[%_,()]/g, " ")}%`;
+    // Recherche dans le titre, la matière et les tags
     requete =
       idsRecherche && idsRecherche.length
-        ? requete.or(`titre.ilike.${motif},id.in.(${idsRecherche.join(",")})`)
-        : requete.ilike("titre", motif);
+        ? requete.or(
+            `titre.ilike.${motif},matiere.ilike.${motif},id.in.(${idsRecherche.join(",")})`,
+          )
+        : requete.or(`titre.ilike.${motif},matiere.ilike.${motif}`);
   }
 
   const { data, count } = await requete;

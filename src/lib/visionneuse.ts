@@ -29,7 +29,7 @@ export function typeVisionneuse(extension: string): TypeVisionneuse | null {
 
 /**
  * Peut-on afficher ce fichier dans le site pour ce rôle ?
- * Comptes externes : seulement les aperçus (PDF, images) — les plans, maquettes
+ * Comptes externes : seulement les aperçus (PDF, images) ; les plans, maquettes
  * et cartes sources restent réservés aux membres, même en simple consultation.
  */
 export function peutVisionner(extension: string, estMembre: boolean): boolean {

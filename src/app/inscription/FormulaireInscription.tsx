@@ -50,7 +50,7 @@ export function FormulaireInscription() {
       />
 
       <ChampSelect label="Année d'étude" name="annee_etude" defaultValue="">
-        <option value="">— Choisir —</option>
+        <option value="">Choisir…</option>
         {ANNEES.map((a) => (
           <option key={a} value={a}>
             {a}

@@ -33,7 +33,7 @@ export function FormulaireProfil({
         name="annee_etude"
         defaultValue={annee ?? ""}
       >
-        <option value="">— Non précisée —</option>
+        <option value="">Non précisée</option>
         {ANNEES.map((a) => (
           <option key={a} value={a}>
             {a}

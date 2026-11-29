@@ -6,16 +6,23 @@ import {
   enregistrerMembreBureau,
   supprimerMembreBureau,
 } from "@/app/actions/vitrine";
-import { Bouton, Champ, Message } from "@/components/ui";
+import { Bouton, Champ, ChampSelect, Message } from "@/components/ui";
 import { ChampImage } from "@/components/vitrine/ChampImage";
-import { urlImageVitrine, type MembreBureau } from "@/lib/vitrine";
+import {
+  POLES,
+  urlImageVitrine,
+  type MembreBureau,
+  type Pole,
+} from "@/lib/vitrine";
 
 export function FormulaireMembre({
   membre,
   onTermine,
+  poleParDefaut = "direction",
 }: {
   membre?: MembreBureau;
   onTermine?: () => void;
+  poleParDefaut?: Pole;
 }) {
   const [etat, action, enCours] = useActionState(
     enregistrerMembreBureau,
@@ -51,6 +58,18 @@ export function FormulaireMembre({
           maxLength={120}
           placeholder="Présidente, Trésorier…"
         />
+        <ChampSelect
+          label="Pôle"
+          name="pole"
+          defaultValue={membre?.pole ?? poleParDefaut}
+          required
+        >
+          {(Object.keys(POLES) as Pole[]).map((p) => (
+            <option key={p} value={p}>
+              {POLES[p].nom}
+            </option>
+          ))}
+        </ChampSelect>
         <Champ
           label="Promotion (facultatif)"
           name="promo"

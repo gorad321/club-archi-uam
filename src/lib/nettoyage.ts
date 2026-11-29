@@ -12,7 +12,9 @@ import { b2, bucketB2 } from "@/lib/b2";
  * 1. travaux dans la corbeille depuis plus de 10 jours → supprimés avec leurs fichiers ;
  * 2. fichiers dans la corbeille depuis plus de 10 jours → supprimés ;
  * 3. fichiers envoyés il y a plus de 7 jours mais jamais rattachés à un travail → supprimés ;
- * 4. images de la vitrine envoyées il y a plus de 7 jours mais utilisées nulle part → supprimées.
+ * 4. images de la vitrine envoyées il y a plus de 7 jours mais utilisées nulle part → supprimées ;
+ * 5. inscriptions jamais confirmées par email depuis plus de 7 jours → supprimées
+ *    (l'adresse redevient libre pour une nouvelle inscription).
  * Utilise la clé service_role (contourne les règles d'accès) : ne jamais appeler sans contrôle.
  */
 
@@ -51,6 +53,7 @@ export type BilanNettoyage = {
   fichiers: number;
   orphelins: number;
   octetsLiberes: number;
+  inscriptionsExpirees: number;
 };
 
 export async function nettoyer(): Promise<BilanNettoyage> {
@@ -63,6 +66,7 @@ export async function nettoyer(): Promise<BilanNettoyage> {
     fichiers: 0,
     orphelins: 0,
     octetsLiberes: 0,
+    inscriptionsExpirees: 0,
   };
 
   // 1. Travaux expirés
@@ -160,12 +164,15 @@ export async function nettoyer(): Promise<BilanNettoyage> {
     jeton = r.IsTruncated ? r.NextContinuationToken : undefined;
   } while (jeton);
   // 4. Images de la vitrine abandonnées (formulaire non enregistré)
-  const [{ data: photos }, { data: images }] = await Promise.all([
-    db.from("bureau").select("photo_cle").not("photo_cle", "is", null),
-    db.from("actualites").select("image_cle").not("image_cle", "is", null),
-  ]);
+  const [{ data: photos }, { data: images }, { data: photosAlbums }] =
+    await Promise.all([
+      db.from("bureau").select("photo_cle").not("photo_cle", "is", null),
+      db.from("actualites").select("image_cle").not("image_cle", "is", null),
+      db.from("album_photos").select("image_cle"),
+    ]);
   for (const x of photos ?? []) utilisees.add(x.photo_cle as string);
   for (const x of images ?? []) utilisees.add(x.image_cle as string);
+  for (const x of photosAlbums ?? []) utilisees.add(x.image_cle as string);
   jeton = undefined;
   do {
     const r: ListObjectsV2CommandOutput = await b2().send(
@@ -190,6 +197,26 @@ export async function nettoyer(): Promise<BilanNettoyage> {
 
   await supprimerObjets(orphelins);
   bilan.orphelins = orphelins.length;
+
+  // 5. Inscriptions jamais confirmées (pas de profil, ne peuvent pas se connecter)
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await db.auth.admin.listUsers({
+      page,
+      perPage: 200,
+    });
+    if (error || !data?.users.length) break;
+    for (const u of data.users) {
+      if (
+        !u.email_confirmed_at &&
+        new Date(u.created_at).getTime() < limiteOrphelins
+      ) {
+        const { error: e } = await db.auth.admin.deleteUser(u.id);
+        if (!e) bilan.inscriptionsExpirees++;
+        else console.error("[nettoyage] compte", u.id, e.message);
+      }
+    }
+    if (data.users.length < 200) break;
+  }
 
   return bilan;
 }

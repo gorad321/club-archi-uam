@@ -203,7 +203,7 @@ export async function nettoyerMaintenant(): Promise<EtatAction> {
     const b = await nettoyer();
     rafraichirAdmin();
     return {
-      succes: `Nettoyage terminé : ${b.travaux} travail(aux) et ${b.fichiers} fichier(s) de la corbeille supprimés, ${b.orphelins} envoi(s) orphelin(s) effacé(s). ${formaterTaille(b.octetsLiberes)} libérés.`,
+      succes: `Nettoyage terminé : ${b.travaux} travail(aux) et ${b.fichiers} fichier(s) de la corbeille supprimés, ${b.orphelins} envoi(s) orphelin(s) effacé(s), ${b.inscriptionsExpirees} inscription(s) jamais confirmée(s) retirée(s). ${formaterTaille(b.octetsLiberes)} libérés.`,
     };
   } catch (e) {
     console.error("[nettoyerMaintenant]", e);

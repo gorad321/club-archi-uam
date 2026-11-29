@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
+import { CATEGORIES_TRAVAIL, type CategorieTravail } from "@/lib/archives";
 import { notFound, redirect } from "next/navigation";
 import { getProfilCourant } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -36,6 +37,9 @@ type Travail = {
   description: string | null;
   logiciel: string;
   annee_etude: string;
+  categorie: CategorieTravail;
+  matiere: string | null;
+  annee_universitaire: string | null;
   coauteurs: string[];
   auteur_nom: string;
   auteur_id: string;
@@ -79,7 +83,7 @@ async function Contenu({
   const { data } = await supabase
     .from("travaux")
     .select(
-      "id, titre, description, logiciel, annee_etude, coauteurs, auteur_nom, auteur_id, statut, motif_refus, valide_le, created_at, updated_at, couverture_id, fichiers!fichiers_travail_id_fkey(id, nom, cle_b2, extension, type, taille, apercu_pour, ordre), travail_tags(tags(id, nom))",
+      "id, titre, description, logiciel, annee_etude, categorie, matiere, annee_universitaire, coauteurs, auteur_nom, auteur_id, statut, motif_refus, valide_le, created_at, updated_at, couverture_id, fichiers!fichiers_travail_id_fkey(id, nom, cle_b2, extension, type, taille, apercu_pour, ordre), travail_tags(tags(id, nom))",
     )
     .eq("id", id)
     .is("fichiers.supprime_le", null)
@@ -133,10 +137,10 @@ async function Contenu({
   return (
     <article>
       <Link
-        href="/galerie"
+        href="/archives"
         className="text-sm text-neutral-500 hover:text-neutral-900"
       >
-        ← Galerie
+        ← Archives
       </Link>
 
       {t.statut !== "valide" && (
@@ -168,7 +172,13 @@ async function Contenu({
 
         <div className="space-y-6">
           <div>
-            <h1 className="text-3xl font-semibold leading-tight tracking-tight">
+            <Link
+              href={`/archives?categorie=${t.categorie}`}
+              className="text-xs uppercase tracking-[0.15em] text-neutral-500 hover:text-neutral-900"
+            >
+              {CATEGORIES_TRAVAIL[t.categorie]?.label ?? "Projet"}
+            </Link>
+            <h1 className="mt-2 text-3xl font-semibold leading-tight tracking-tight">
               {t.titre}
             </h1>
             <p className="mt-3 text-neutral-600">
@@ -179,13 +189,27 @@ async function Contenu({
 
           <dl className="grid grid-cols-2 gap-4 border-y border-neutral-200 py-4 text-sm">
             <div>
-              <dt className="text-neutral-500">Année d&apos;étude</dt>
+              <dt className="text-neutral-500">Niveau</dt>
               <dd className="mt-0.5 font-medium">{t.annee_etude}</dd>
             </div>
-            <div>
-              <dt className="text-neutral-500">Logiciel(s)</dt>
-              <dd className="mt-0.5 font-medium">{t.logiciel}</dd>
-            </div>
+            {t.annee_universitaire && (
+              <div>
+                <dt className="text-neutral-500">Année universitaire</dt>
+                <dd className="mt-0.5 font-medium">{t.annee_universitaire}</dd>
+              </div>
+            )}
+            {t.matiere && (
+              <div>
+                <dt className="text-neutral-500">Matière</dt>
+                <dd className="mt-0.5 font-medium">{t.matiere}</dd>
+              </div>
+            )}
+            {t.logiciel && (
+              <div>
+                <dt className="text-neutral-500">Logiciel(s)</dt>
+                <dd className="mt-0.5 font-medium">{t.logiciel}</dd>
+              </div>
+            )}
             <div>
               <dt className="text-neutral-500">
                 {t.statut === "valide" ? "Publié le" : "Proposé le"}
@@ -206,7 +230,7 @@ async function Contenu({
               {tags.map((tag) => (
                 <Link
                   key={tag.id}
-                  href={`/galerie?tag=${tag.id}`}
+                  href={`/archives?tag=${tag.id}`}
                   className="bg-neutral-100 px-2.5 py-1 text-xs hover:bg-neutral-200"
                 >
                   # {tag.nom}

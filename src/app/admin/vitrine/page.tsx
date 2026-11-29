@@ -30,8 +30,13 @@ const dateCourte = (d: string) =>
 async function Contenu() {
   await exigerAdmin();
   const supabase = await createClient();
-  const [{ data: pages }, { count: nbBureau }, { data: actus }] =
-    await Promise.all([
+  const [
+    { data: pages },
+    { count: nbBureau },
+    { data: actus },
+    { count: nbMissions },
+    { count: nbAlbums },
+  ] = await Promise.all([
       supabase.from("pages_vitrine").select("slug, titre, maj_le"),
       supabase.from("bureau").select("*", { count: "exact", head: true }),
       supabase
@@ -39,6 +44,8 @@ async function Contenu() {
         .select("id, titre, publie, date_evenement, updated_at")
         .order("created_at", { ascending: false })
         .limit(50),
+      supabase.from("missions").select("*", { count: "exact", head: true }),
+      supabase.from("albums").select("*", { count: "exact", head: true }),
     ]);
 
   return (
@@ -46,8 +53,8 @@ async function Contenu() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Vitrine</h1>
         <p className="mt-2 text-sm text-neutral-600">
-          Les pages publiques du club, visibles par tout le monde, même sans
-          compte. Chaque modification est notée dans le journal.
+          Les pages publiques de la communauté, visibles par tout le monde,
+          même sans compte. Chaque modification est notée dans le journal.
         </p>
       </div>
 
@@ -139,21 +146,41 @@ async function Contenu() {
               </li>
             );
           })}
-          <li className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-            <span>
-              <span className="font-medium">Bureau du club</span>
-              <span className="ml-2 text-neutral-500">
-                · {nbBureau ?? 0} membre{(nbBureau ?? 0) > 1 ? "s" : ""},
-                affichés sur la page Le club
-              </span>
-            </span>
-            <Link
-              href="/admin/vitrine/bureau"
-              className="underline underline-offset-4"
+          {[
+            {
+              nom: "Bureau exécutif",
+              detail: `${nbBureau ?? 0} personne${(nbBureau ?? 0) > 1 ? "s" : ""}, par pôle, sur la page Le club`,
+              href: "/admin/vitrine/bureau",
+            },
+            {
+              nom: "Missions et engagements",
+              detail: `${nbMissions ?? 0} carte${(nbMissions ?? 0) > 1 ? "s" : ""} sur la page Le club`,
+              href: "/admin/vitrine/missions",
+            },
+            {
+              nom: "Albums photos",
+              detail: `${nbAlbums ?? 0} album${(nbAlbums ?? 0) > 1 ? "s" : ""}, en bas de la page Actualités`,
+              href: "/admin/vitrine/albums",
+            },
+            {
+              nom: "Coordonnées",
+              detail: "téléphone, e-mail et lieu, sur la page Contact",
+              href: "/admin/vitrine/coordonnees",
+            },
+          ].map((l) => (
+            <li
+              key={l.href}
+              className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
             >
-              Gérer
-            </Link>
-          </li>
+              <span>
+                <span className="font-medium">{l.nom}</span>
+                <span className="ml-2 text-neutral-500">· {l.detail}</span>
+              </span>
+              <Link href={l.href} className="underline underline-offset-4">
+                Gérer
+              </Link>
+            </li>
+          ))}
         </ul>
       </section>
     </div>

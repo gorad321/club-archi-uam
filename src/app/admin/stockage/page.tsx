@@ -121,7 +121,7 @@ async function Contenu() {
             Utilisé
           </p>
           <p className="mt-2 text-5xl font-semibold tracking-tight">
-            {dernier ? formaterGo(total) : "—"}
+            {dernier ? formaterGo(total) : "Pas encore mesuré"}
           </p>
           <p className="mt-1 text-sm text-neutral-500">
             {dernier
@@ -154,7 +154,7 @@ async function Contenu() {
           <div>
             <dt className="text-neutral-500">Prochaine alerte email</dt>
             <dd className="mt-0.5 font-medium">
-              {prochain ? `à ${prochain} Go` : "—"}
+              {prochain ? `à ${prochain} Go` : "Aucune"}
             </dd>
           </div>
           {(alertes ?? []).length > 0 && (
@@ -226,7 +226,7 @@ async function Contenu() {
                   </span>
                 </dt>
                 <dd className="tabular-nums">
-                  {dernier ? formaterGo(autres) : "—"}
+                  {dernier ? formaterGo(autres) : "Pas encore mesuré"}
                 </dd>
               </div>
             </dl>

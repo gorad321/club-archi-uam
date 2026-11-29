@@ -133,7 +133,7 @@ export function EnvoiFichiers({
       proudlyDisplayPoweredByUppy={false}
       note={
         note ??
-        "DWG, DXF, RVT, SKP, 3DM, IFC, GLB, OBJ, PDF, images, cartes (shapefile en .zip), PPTX — 500 Mo max par fichier."
+        "DWG, DXF, RVT, SKP, 3DM, IFC, GLB, OBJ, PDF, images, cartes (shapefile en .zip), PPTX. 500 Mo max par fichier."
       }
     />
   );

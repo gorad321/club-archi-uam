@@ -3,10 +3,15 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { exigerAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import type { MembreBureau } from "@/lib/vitrine";
+import {
+  COLONNES_BUREAU,
+  POLES,
+  type MembreBureau,
+  type Pole,
+} from "@/lib/vitrine";
 import { FormulaireMembre, LigneMembre } from "./GestionBureau";
 
-export const metadata: Metadata = { title: "Bureau du club" };
+export const metadata: Metadata = { title: "Bureau exécutif" };
 
 export default function PageBureau() {
   return (
@@ -21,7 +26,7 @@ async function Contenu() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("bureau")
-    .select("id, nom, poste, promo, photo_cle, ordre")
+    .select(COLONNES_BUREAU)
     .order("ordre")
     .order("created_at");
   const membres = (data ?? []) as MembreBureau[];
@@ -36,29 +41,46 @@ async function Contenu() {
       </Link>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
         <h1 className="text-2xl font-semibold tracking-tight">
-          Bureau du club
+          Bureau exécutif
         </h1>
         <Link href="/le-club" className="text-sm underline underline-offset-4">
           Voir sur la page Le club
         </Link>
       </div>
       <p className="mt-2 text-sm text-neutral-600">
-        Les membres apparaissent dans cet ordre sur la page publique. La photo
-        est facultative.
+        Les membres sont rangés par pôle, dans cet ordre, sur la page Le club.
+        La photo est facultative.
       </p>
 
-      {membres.length > 0 && (
-        <ul className="mt-6 divide-y divide-neutral-200 border-y border-neutral-200">
-          {membres.map((m, i) => (
-            <LigneMembre
-              key={m.id}
-              membre={m}
-              premier={i === 0}
-              dernier={i === membres.length - 1}
-            />
-          ))}
-        </ul>
-      )}
+      {(Object.keys(POLES) as Pole[]).map((pole) => {
+        const liste = membres.filter((m) => m.pole === pole);
+        return (
+          <section key={pole} className="mt-8">
+            <h2 className="text-xs font-medium uppercase tracking-[0.15em] text-neutral-500">
+              {POLES[pole].nom}{" "}
+              <span className="font-normal normal-case tracking-normal">
+                · {liste.length} personne{liste.length > 1 ? "s" : ""}
+              </span>
+            </h2>
+            {liste.length > 0 ? (
+              <ul className="mt-3 divide-y divide-neutral-200 border-y border-neutral-200">
+                {liste.map((m, i) => (
+                  <LigneMembre
+                    key={m.id}
+                    membre={m}
+                    premier={i === 0}
+                    dernier={i === liste.length - 1}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm text-neutral-500">
+                Personne dans ce pôle pour l&apos;instant.
+              </p>
+            )}
+          </section>
+        );
+      })}
 
       <section className="mt-10 border border-neutral-200 p-5">
         <h2 className="font-medium">Ajouter un membre</h2>

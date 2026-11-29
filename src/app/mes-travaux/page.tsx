@@ -92,7 +92,7 @@ async function Contenu({
     <div className="mt-10 space-y-6">
       {nouveau && (
         <Message type="succes">
-          Ton travail a bien été envoyé. Il apparaîtra dans la galerie dès
+          Ton travail a bien été envoyé. Il apparaîtra dans les archives dès
           qu&apos;un admin l&apos;aura validé.
         </Message>
       )}

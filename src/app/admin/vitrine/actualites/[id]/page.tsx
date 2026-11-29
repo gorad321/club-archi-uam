@@ -29,9 +29,14 @@ async function Contenu({
   const { id } = await params;
   const { cree } = await searchParams;
   let actu: Actualite | null = null;
+  const supabase = await createClient();
+  const { data: albums } = await supabase
+    .from("albums")
+    .select("id, titre, publie")
+    .order("created_at", { ascending: false })
+    .limit(200);
   if (id !== "nouvelle") {
     if (!UUID.test(id)) notFound();
-    const supabase = await createClient();
     const { data } = await supabase
       .from("actualites")
       .select(COLONNES_ACTUALITE)
@@ -63,7 +68,11 @@ async function Contenu({
         )}
       </div>
       <div className="mt-6">
-        <FormulaireActualite actu={actu} vientDEtreCreee={cree === "1"} />
+        <FormulaireActualite
+          actu={actu}
+          vientDEtreCreee={cree === "1"}
+          albums={(albums ?? []) as { id: string; titre: string; publie: boolean }[]}
+        />
       </div>
     </div>
   );

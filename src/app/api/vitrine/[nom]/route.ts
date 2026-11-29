@@ -6,7 +6,7 @@ import { b2, bucketB2 } from "@/lib/b2";
 import { CLE_IMAGE_VITRINE } from "@/lib/vitrine";
 
 /**
- * Images de la vitrine (photos du bureau, images des actualités), redimensionnées.
+ * Images de la vitrine (photos du bureau, images des actualités, photos des albums), redimensionnées.
  * Servies seulement si elles sont utilisées par un élément visible pour la personne
  * (une actualité en brouillon reste invisible pour les visiteurs).
  * Chaque image a un nom unique jamais réutilisé : elle peut être mise en cache longtemps.
@@ -27,7 +27,7 @@ export async function GET(
   const largeur = LARGEURS.find((l) => l >= demandee) ?? 1600;
 
   const supabase = await createClient();
-  const [{ data: membre }, { data: actu }] = await Promise.all([
+  const [{ data: membre }, { data: actu }, { data: photo }] = await Promise.all([
     supabase
       .from("bureau")
       .select("id")
@@ -40,9 +40,18 @@ export async function GET(
       .eq("image_cle", cle)
       .limit(1)
       .maybeSingle(),
+    // Les règles de la base ne renvoient que les photos des albums publiés (sauf aux admins)
+    supabase
+      .from("album_photos")
+      .select("albums(publie)")
+      .eq("image_cle", cle)
+      .limit(1)
+      .maybeSingle(),
   ]);
-  if (!membre && !actu) return new NextResponse(null, { status: 404 });
-  const publique = !!membre || !!actu?.publie;
+  if (!membre && !actu && !photo)
+    return new NextResponse(null, { status: 404 });
+  const album = photo?.albums as unknown as { publie: boolean } | null;
+  const publique = !!membre || !!actu?.publie || !!album?.publie;
 
   try {
     const objet = await b2().send(

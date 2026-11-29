@@ -27,7 +27,7 @@ export function ListeJournal({ lignes }: { lignes: LigneJournal[] }) {
               {quand(l.cree_le)}
             </span>
             <span className="min-w-0">
-              <span className="font-medium">{l.acteur_nom ?? "—"}</span>{" "}
+              <span className="font-medium">{l.acteur_nom ?? "Quelqu'un"}</span>{" "}
               {LIBELLES_ACTION[l.action] ?? l.action}
               {l.travail_titre && (
                 <>

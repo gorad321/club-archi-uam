@@ -24,6 +24,13 @@ import {
   LIBELLES_TYPE,
   type TypeFichier,
 } from "@/lib/fichiers";
+import {
+  anneesUniversitaires,
+  categoriesPermises,
+  CATEGORIES_TRAVAIL,
+  LOGICIEL_OBLIGATOIRE,
+  type CategorieTravail,
+} from "@/lib/archives";
 
 export type FichierExistant = {
   id: string;
@@ -43,6 +50,10 @@ export type DonneesModification = {
   description: string;
   logiciel: string;
   anneeEtude: string;
+  categorie: CategorieTravail;
+  matiere: string;
+  anneeUniversitaire: string;
+  estAdmin: boolean;
   coauteurs: string;
   tags: string[];
   couvertureId: string | null;
@@ -75,6 +86,21 @@ export function FormulaireModification({
   );
   const [confirmerCorbeille, setConfirmerCorbeille] = useState(false);
 
+  const [categorie, setCategorie] = useState<CategorieTravail>(
+    donnees.categorie,
+  );
+  const [matiere, setMatiere] = useState(donnees.matiere);
+  const [anneeUniversitaire, setAnneeUniversitaire] = useState(
+    donnees.anneeUniversitaire,
+  );
+  // Un cours placé par un admin reste affiché, même pour son auteur
+  const categories = [
+    ...new Set([...categoriesPermises(donnees.estAdmin), donnees.categorie]),
+  ].sort(
+    (a, b) =>
+      Object.keys(CATEGORIES_TRAVAIL).indexOf(a) -
+      Object.keys(CATEGORIES_TRAVAIL).indexOf(b),
+  );
   const [titre, setTitre] = useState(donnees.titre);
   const [description, setDescription] = useState(donnees.description);
   const [logiciel, setLogiciel] = useState(donnees.logiciel);
@@ -109,6 +135,9 @@ export function FormulaireModification({
     executer(
       () =>
         modifierInfosTravail(donnees.id, {
+          categorie,
+          matiere,
+          anneeUniversitaire,
           titre,
           description,
           logiciel,
@@ -159,6 +188,28 @@ export function FormulaireModification({
           <h2 className="text-xs font-medium uppercase tracking-[0.15em] text-neutral-500">
             Informations
           </h2>
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium text-neutral-800">
+              Catégorie
+            </legend>
+            <div className="flex flex-wrap gap-2">
+              {categories.map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setCategorie(c)}
+                  aria-pressed={categorie === c}
+                  className={`border px-3 py-1.5 text-sm transition ${
+                    categorie === c
+                      ? "border-neutral-900 bg-neutral-900 text-white"
+                      : "border-neutral-300 hover:border-neutral-900"
+                  }`}
+                >
+                  {CATEGORIES_TRAVAIL[c].label}
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <Champ
             label="Titre"
             value={titre}
@@ -182,13 +233,38 @@ export function FormulaireModification({
           </label>
           <div className="grid gap-5 sm:grid-cols-2">
             <Champ
-              label="Logiciel(s)"
-              value={logiciel}
-              onChange={(e) => setLogiciel(e.target.value)}
-              required
+              label="Matière (facultatif)"
+              value={matiere}
+              onChange={(e) => setMatiere(e.target.value)}
+              maxLength={120}
             />
             <ChampSelect
-              label="Année d'étude"
+              label="Année universitaire"
+              value={anneeUniversitaire}
+              onChange={(e) => setAnneeUniversitaire(e.target.value)}
+            >
+              <option value="">Non précisée</option>
+              {anneesUniversitaires().map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </ChampSelect>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Champ
+              label={
+                LOGICIEL_OBLIGATOIRE.has(categorie)
+                  ? "Logiciel(s)"
+                  : "Logiciel(s) (facultatif)"
+              }
+              value={logiciel}
+              onChange={(e) => setLogiciel(e.target.value)}
+              required={LOGICIEL_OBLIGATOIRE.has(categorie)}
+              maxLength={120}
+            />
+            <ChampSelect
+              label="Niveau"
               value={annee}
               onChange={(e) => setAnnee(e.target.value)}
               required
@@ -353,7 +429,7 @@ export function FormulaireModification({
                       }
                       className="border border-neutral-300 px-2 py-1"
                     >
-                      <option value="">— aucun (fichier normal) —</option>
+                      <option value="">Aucun (fichier normal)</option>
                       {fermes.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.nom}
@@ -448,7 +524,7 @@ export function FormulaireModification({
         {confirmerCorbeille ? (
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <p className="text-sm">
-              Le travail disparaîtra de la galerie. Tu pourras le restaurer
+              Le travail disparaîtra des archives. Tu pourras le restaurer
               pendant {JOURS_CORBEILLE} jours depuis « Mes travaux ».
             </p>
             <button

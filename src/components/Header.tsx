@@ -4,26 +4,44 @@ import { getProfilCourant } from "@/lib/auth";
 import { deconnexion } from "@/app/actions/auth";
 import { createClient } from "@/lib/supabase/server";
 import { MenuCompte } from "./MenuCompte";
+import { MenuMobile } from "./MenuMobile";
+
+export const LIENS_NAV = [
+  ["/archives", "Archives"],
+  ["/le-club", "Le club"],
+  ["/actualites", "Actualités"],
+  ["/contact", "Contact"],
+] as const;
 
 export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-6">
-        <div className="flex items-center gap-8">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-6">
+        <div className="flex min-w-0 items-center gap-3 lg:gap-8">
+          <Suspense fallback={<div className="-ml-2 h-9 w-9 lg:hidden" />}>
+            <MenuMobile liens={LIENS_NAV} />
+          </Suspense>
           <Link
             href="/"
-            className="whitespace-nowrap text-[15px] font-semibold uppercase tracking-[0.18em]"
+            className="whitespace-nowrap font-semibold uppercase"
           >
-            Club Architecture{" "}
-            <span className="font-normal text-neutral-500">UAM</span>
+            {/* Téléphone : sur deux lignes pour laisser la place aux boutons */}
+            <span className="block text-[11px] leading-tight tracking-[0.14em] sm:hidden">
+              Communauté
+              <br />
+              Archi&apos; <span className="font-normal text-neutral-500">UAM</span>
+            </span>
+            <span className="hidden text-[15px] tracking-[0.16em] sm:inline xl:hidden">
+              Communauté Archi&apos;{" "}
+              <span className="font-normal text-neutral-500">UAM</span>
+            </span>
+            <span className="hidden text-[15px] tracking-[0.16em] xl:inline">
+              Communauté d&apos;Architecture{" "}
+              <span className="font-normal text-neutral-500">UAM</span>
+            </span>
           </Link>
           <nav className="hidden items-center gap-6 text-sm lg:flex">
-            {[
-              ["/galerie", "Galerie"],
-              ["/le-club", "Le club"],
-              ["/actualites", "Actualités"],
-              ["/contact", "Contact"],
-            ].map(([href, label]) => (
+            {LIENS_NAV.map(([href, label]) => (
               <Link
                 key={href}
                 href={href}
@@ -33,12 +51,6 @@ export function Header() {
               </Link>
             ))}
           </nav>
-          <Link
-            href="/galerie"
-            className="hidden text-sm text-neutral-700 hover:text-neutral-900 sm:block lg:hidden"
-          >
-            Galerie
-          </Link>
         </div>
 
         <Suspense fallback={<nav className="h-9" />}>
@@ -64,12 +76,6 @@ async function NavCompte() {
   if (!profil) {
     return (
       <nav className="flex items-center gap-5 text-sm">
-        <Link
-          href="/galerie"
-          className="text-neutral-700 hover:text-neutral-900 sm:hidden"
-        >
-          Galerie
-        </Link>
         <Link
           href="/connexion"
           className="text-neutral-700 hover:text-neutral-900"

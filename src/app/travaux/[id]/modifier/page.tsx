@@ -43,7 +43,7 @@ async function Contenu({
     supabase
       .from("travaux")
       .select(
-        "id, titre, description, logiciel, annee_etude, coauteurs, auteur_id, statut, couverture_id, travail_tags(tag_id), fichiers!fichiers_travail_id_fkey(id, nom, extension, type, taille, apercu_pour, version, cle_precedente, supprime_le, ordre)",
+        "id, titre, description, logiciel, annee_etude, categorie, matiere, annee_universitaire, coauteurs, auteur_id, statut, couverture_id, travail_tags(tag_id), fichiers!fichiers_travail_id_fkey(id, nom, extension, type, taille, apercu_pour, version, cle_precedente, supprime_le, ordre)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -62,6 +62,10 @@ async function Contenu({
     description: t.description ?? "",
     logiciel: t.logiciel,
     anneeEtude: t.annee_etude,
+    categorie: t.categorie,
+    matiere: t.matiere ?? "",
+    anneeUniversitaire: t.annee_universitaire ?? "",
+    estAdmin: profil.role === "admin",
     coauteurs: (t.coauteurs ?? []).join(", "),
     tags: (t.travail_tags ?? []).map((x: { tag_id: string }) => x.tag_id),
     couvertureId: t.couverture_id,

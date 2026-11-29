@@ -17,8 +17,8 @@ export default function PageNouveauTravail() {
         Proposer un travail
       </h1>
       <p className="mt-2 max-w-2xl text-neutral-600">
-        Ajoute tes plans, maquettes, cartes et rendus. Les fichiers partent
-        pendant que tu remplis le formulaire.
+        Ajoute tes plans, maquettes, cartes, rendus ou documents. Les fichiers
+        partent pendant que tu remplis le formulaire.
       </p>
       <div className="mt-10">
         <Suspense
@@ -59,6 +59,10 @@ async function Contenu() {
     .order("nom");
 
   return (
-    <ChargeurFormulaire tags={tags ?? []} anneeParDefaut={profil.annee_etude} />
+    <ChargeurFormulaire
+      tags={tags ?? []}
+      anneeParDefaut={profil.annee_etude}
+      estAdmin={profil.role === "admin"}
+    />
   );
 }

@@ -5,17 +5,24 @@ import {
   enregistrerActualite,
   supprimerActualite,
 } from "@/app/actions/vitrine";
-import { Bouton, Champ, Message } from "@/components/ui";
+import { Bouton, Champ, ChampSelect, Message } from "@/components/ui";
 import { ChampImage } from "@/components/vitrine/ChampImage";
 import { EditeurTexte } from "@/components/vitrine/EditeurTexte";
-import { urlImageVitrine, type Actualite } from "@/lib/vitrine";
+import {
+  CATEGORIES_ACTUALITE,
+  urlImageVitrine,
+  type Actualite,
+  type CategorieActualite,
+} from "@/lib/vitrine";
 
 export function FormulaireActualite({
   actu,
   vientDEtreCreee,
+  albums,
 }: {
   actu: Actualite | null;
   vientDEtreCreee: boolean;
+  albums: { id: string; titre: string; publie: boolean }[];
 }) {
   const [etat, action, enCours] = useActionState(
     enregistrerActualite,
@@ -35,6 +42,20 @@ export function FormulaireActualite({
           maxLength={200}
           placeholder="Visite du chantier du stade Abdoulaye Wade"
         />
+        <ChampSelect
+          label="Catégorie"
+          name="categorie"
+          defaultValue={actu?.categorie ?? "activites"}
+          required
+        >
+          {(Object.keys(CATEGORIES_ACTUALITE) as CategorieActualite[]).map(
+            (c) => (
+              <option key={c} value={c}>
+                {CATEGORIES_ACTUALITE[c].long}
+              </option>
+            ),
+          )}
+        </ChampSelect>
         <Champ
           label="Résumé (facultatif)"
           name="resume"
@@ -42,13 +63,20 @@ export function FormulaireActualite({
           maxLength={400}
           aide="Une ou deux phrases, affichées dans la liste des actualités et sur l'accueil."
         />
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-3">
           <Champ
-            label="Date de l'événement (facultatif)"
+            label="Date (facultatif)"
             name="date_evenement"
             type="date"
             defaultValue={actu?.date_evenement ?? ""}
-            aide="Laisse vide pour une simple actualité."
+            aide="Événement, réunion ou date limite d'un concours. Vide pour une simple actualité."
+          />
+          <Champ
+            label="Horaire (facultatif)"
+            name="horaire"
+            defaultValue={actu?.horaire ?? ""}
+            maxLength={60}
+            placeholder="10 h à 13 h"
           />
           <Champ
             label="Lieu (facultatif)"
@@ -58,6 +86,32 @@ export function FormulaireActualite({
             placeholder="Amphi A, campus de Diamniadio"
           />
         </div>
+        <Champ
+          label="Lien d'inscription ou d'informations (facultatif)"
+          name="lien"
+          type="url"
+          defaultValue={actu?.lien ?? ""}
+          maxLength={500}
+          placeholder="https://forms.gle/…"
+          aide="Ajoute un bouton « S'inscrire » tant que l'événement est à venir."
+        />
+        <ChampSelect
+          label="Album photos lié (facultatif)"
+          name="album_id"
+          defaultValue={actu?.album_id ?? ""}
+        >
+          <option value="">Aucun</option>
+          {albums.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.titre}
+              {a.publie ? "" : " (brouillon)"}
+            </option>
+          ))}
+        </ChampSelect>
+        <p className="-mt-3 text-xs text-neutral-500">
+          Une fois l&apos;événement passé, un bouton « Voir le retour en images »
+          mène à cet album.
+        </p>
         <ChampImage
           nom="image_cle"
           label="Image"

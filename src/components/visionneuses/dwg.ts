@@ -18,10 +18,12 @@ type ModuleWasm = {
 let chargement: Promise<ModuleWasm> | null = null;
 
 function chargerLibreDwg(): Promise<ModuleWasm> {
-  chargement ??= import("@mlightcad/libredwg-web").then(async ({ LibreDwg }) => {
-    const lib = await LibreDwg.create("/vendor/libredwg");
-    return (lib as unknown as { wasmInstance: ModuleWasm }).wasmInstance;
-  });
+  chargement ??= import("@mlightcad/libredwg-web").then(
+    async ({ LibreDwg }) => {
+      const lib = await LibreDwg.create("/vendor/libredwg");
+      return (lib as unknown as { wasmInstance: ModuleWasm }).wasmInstance;
+    },
+  );
   chargement.catch(() => (chargement = null));
   return chargement;
 }
@@ -38,7 +40,7 @@ export async function dwgVersDxf(contenu: ArrayBuffer): Promise<Uint8Array> {
     const code = wasm.dwg_write_dxf(entree, sortie);
     if (code >= ERREUR_CRITIQUE || !wasm.FS.analyzePath(sortie, false).exists)
       throw new Error(
-        "ce DWG n'a pas pu être lu (version ou contenu non pris en charge) — ouvre son aperçu",
+        "ce DWG n'a pas pu être lu (version ou contenu non pris en charge). Ouvre son aperçu",
       );
     return wasm.FS.readFile(sortie);
   } finally {

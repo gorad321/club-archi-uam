@@ -3,7 +3,7 @@
 import { Superposition, useLien } from "./commun";
 
 /**
- * PDF : lecteur intégré du navigateur (Chrome, Edge, Firefox, Safari) —
+ * PDF : lecteur intégré du navigateur (Chrome, Edge, Firefox, Safari) :
  * zoom, recherche dans le texte, miniatures des pages, impression.
  */
 export default function VuePdf({ id, nom }: { id: string; nom: string }) {

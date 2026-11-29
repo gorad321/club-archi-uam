@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { envoyerImageVitrine } from "@/app/actions/vitrine";
 
 /** Réduit l'image dans le navigateur (2000 px max, JPEG) : envoi rapide même en 4G. */
-async function reduire(fichier: File): Promise<Blob> {
+export async function reduire(fichier: File): Promise<Blob> {
   const bitmap = await createImageBitmap(fichier, {
     imageOrientation: "from-image",
   });

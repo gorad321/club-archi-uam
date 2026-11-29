@@ -37,7 +37,7 @@ export function LigneCompte({
     >
       <td className="py-3 pr-4">
         <p className="font-medium">
-          {compte.nom_complet || "—"}{" "}
+          {compte.nom_complet || "Sans nom"}{" "}
           {estMoi && (
             <span className="text-xs font-normal text-neutral-500">(toi)</span>
           )}
@@ -46,7 +46,7 @@ export function LigneCompte({
         {erreur && <p className="mt-1 text-xs text-red-700">{erreur}</p>}
       </td>
       <td className="py-3 pr-4 text-neutral-600">
-        {compte.annee_etude ?? "—"}
+        {compte.annee_etude ?? "Non précisée"}
       </td>
       <td className="py-3 pr-4">
         <form action={actionRole}>

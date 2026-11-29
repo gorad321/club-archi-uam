@@ -15,7 +15,7 @@ import {
 } from "./commun";
 
 /**
- * Cartes SIG : shapefile (.zip), GeoJSON, KML — affichées sur un fond OpenStreetMap
+ * Cartes SIG : shapefile (.zip), GeoJSON, KML, affichées sur un fond OpenStreetMap
  * ou satellite. Clic sur un élément : ses attributs.
  */
 

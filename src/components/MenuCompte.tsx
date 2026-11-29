@@ -72,9 +72,6 @@ export function MenuCompte({
           role="menu"
           className="absolute right-0 top-full z-40 mt-3 w-56 border border-neutral-200 bg-white py-1 text-sm shadow-lg"
         >
-          <Link href="/galerie" className={`${lien} sm:hidden`}>
-            Galerie
-          </Link>
           {membre && (
             <Link href="/travaux/nouveau" className={`${lien} md:hidden`}>
               Proposer un travail

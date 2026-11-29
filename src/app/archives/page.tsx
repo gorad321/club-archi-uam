@@ -13,16 +13,30 @@ import {
 } from "@/lib/galerie";
 import { ANNEES_ETUDE_LISTE, LIBELLES_TYPE } from "@/lib/fichiers";
 import { CarteTravail, GrilleTravaux } from "@/components/CarteTravail";
+import { CATEGORIES_TRAVAIL, type CategorieTravail } from "@/lib/archives";
 
-export const metadata: Metadata = { title: "Galerie" };
+export const metadata: Metadata = { title: "Archives" };
 
-export default function PageGalerie({ searchParams }: PageProps<"/galerie">) {
+export default function PageArchives({ searchParams }: PageProps<"/archives">) {
   return (
     <div className="mx-auto w-full max-w-6xl px-6 py-14">
-      <h1 className="text-4xl font-semibold tracking-tight">Galerie</h1>
-      <p className="mt-2 text-neutral-600">
-        Les travaux de la filière, validés par le club.
+      <p className="text-xs uppercase tracking-[0.2em] text-neutral-500">
+        De la Licence 1 au Master
       </p>
+      <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
+        Archives
+      </h1>
+      <div className="mt-4 max-w-3xl space-y-2 text-neutral-600">
+        <p>
+          Découvrez les réalisations et les ressources pédagogiques des
+          étudiants en architecture de l&apos;Université Amadou-Mahtar-Mbow, de
+          la Licence 1 au Master.
+        </p>
+        <p>
+          Chaque projet raconte une réflexion, une démarche et une vision de
+          l&apos;architecture.
+        </p>
+      </div>
       <Suspense
         fallback={<div className="mt-10 h-96 animate-pulse bg-neutral-100" />}
       >
@@ -46,13 +60,13 @@ function lienAvec(
     p.set(k, String(v));
   }
   const s = p.toString();
-  return `/galerie${s ? `?${s}` : ""}`;
+  return `/archives${s ? `?${s}` : ""}`;
 }
 
 async function Contenu({
   searchParams,
 }: {
-  searchParams: PageProps<"/galerie">["searchParams"];
+  searchParams: PageProps<"/archives">["searchParams"];
 }) {
   const profil = await getProfilCourant();
   const f = lireFiltres(await searchParams);
@@ -64,7 +78,14 @@ async function Contenu({
     mesFavorisIds(profil?.id ?? null),
   ]);
   const pages = Math.max(1, Math.ceil(total / PAR_PAGE));
-  const filtresActifs = !!(f.q || f.type || f.annee || f.logiciel || f.tag);
+  const filtresActifs = !!(
+    f.q ||
+    f.categorie ||
+    f.type ||
+    f.annee ||
+    f.logiciel ||
+    f.tag
+  );
 
   const puce = (actif: boolean) =>
     `whitespace-nowrap border px-3 py-1.5 text-sm transition ${
@@ -76,13 +97,35 @@ async function Contenu({
   return (
     <div className="mt-8">
       {/* Recherche + filtres (formulaire GET : fonctionne même sans JavaScript) */}
-      <form action="/galerie" className="flex flex-wrap gap-2">
+      {/* Catégories : projets, cours, exposés… */}
+      <div className="-mt-2 mb-6 flex gap-6 overflow-x-auto border-b border-neutral-200 text-sm">
+        {[null, ...(Object.keys(CATEGORIES_TRAVAIL) as CategorieTravail[])].map(
+          (c) => (
+            <Link
+              key={c ?? "tout"}
+              href={lienAvec(f, { categorie: c })}
+              className={`-mb-px whitespace-nowrap border-b-2 py-3 transition ${
+                f.categorie === c
+                  ? "border-neutral-900 font-medium text-neutral-900"
+                  : "border-transparent text-neutral-500 hover:text-neutral-900"
+              }`}
+            >
+              {c ? CATEGORIES_TRAVAIL[c].pluriel : "Tout"}
+            </Link>
+          ),
+        )}
+      </div>
+
+      <form action="/archives" className="flex flex-wrap gap-2">
+        {f.categorie && (
+          <input type="hidden" name="categorie" value={f.categorie} />
+        )}
         {f.type && <input type="hidden" name="type" value={f.type} />}
         {f.tag && <input type="hidden" name="tag" value={f.tag} />}
         <input
           name="q"
           defaultValue={f.q}
-          placeholder="Rechercher un titre ou un tag…"
+          placeholder="Rechercher un titre, une matière ou un tag…"
           className="min-w-64 flex-1 border border-neutral-300 px-4 py-2.5 outline-none focus:border-neutral-900"
         />
         <select
@@ -90,7 +133,7 @@ async function Contenu({
           defaultValue={f.annee ?? ""}
           className="border border-neutral-300 bg-white px-3 py-2.5"
         >
-          <option value="">Toutes les années</option>
+          <option value="">Tous les niveaux</option>
           {ANNEES_ETUDE_LISTE.map((a) => (
             <option key={a} value={a}>
               {a}
@@ -152,12 +195,12 @@ async function Contenu({
 
       <div className="mt-8 flex items-center justify-between text-sm text-neutral-500">
         <p>
-          {total} travail{total > 1 ? "x" : ""}
+          {total} élément{total > 1 ? "s" : ""}
           {filtresActifs && " correspondant aux filtres"}
         </p>
         {filtresActifs && (
           <Link
-            href="/galerie"
+            href="/archives"
             className="underline underline-offset-4 hover:text-neutral-900"
           >
             Effacer les filtres
@@ -169,7 +212,7 @@ async function Contenu({
         <p className="mt-4 border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm text-neutral-700">
           Les aperçus sont floutés pour les visiteurs.{" "}
           <Link
-            href="/connexion?suivant=/galerie"
+            href="/connexion?suivant=/archives"
             className="font-medium underline underline-offset-4"
           >
             Connecte-toi
@@ -181,7 +224,7 @@ async function Contenu({
           >
             crée un compte
           </Link>{" "}
-          pour voir les travaux.
+          pour consulter les archives.
         </p>
       )}
 
@@ -189,8 +232,8 @@ async function Contenu({
         {travaux.length === 0 ? (
           <p className="border border-dashed border-neutral-300 p-12 text-center text-neutral-600">
             {filtresActifs
-              ? "Aucun travail ne correspond à ces filtres."
-              : "Aucun travail validé pour l'instant."}
+              ? "Aucun élément ne correspond à ces filtres."
+              : "Les archives sont encore vides."}
           </p>
         ) : (
           <GrilleTravaux>
