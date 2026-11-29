@@ -129,10 +129,13 @@ export async function nettoyer(): Promise<BilanNettoyage> {
   // 3. Envois orphelins (jamais rattachés à un travail)
   const utilisees = new Set<string>();
   for (let page = 0; ; page++) {
-    const { data } = await db
+    const { data, error } = await db
       .from("fichiers")
       .select("cle_b2, cle_precedente")
       .range(page * 1000, page * 1000 + 999);
+    // Sans la liste complète, on ne peut pas savoir ce qui est orphelin : on arrête tout
+    if (error)
+      throw new Error(`Liste des fichiers illisible : ${error.message}`);
     for (const f of data ?? []) {
       utilisees.add(f.cle_b2 as string);
       if (f.cle_precedente) utilisees.add(f.cle_precedente as string);
@@ -164,12 +167,16 @@ export async function nettoyer(): Promise<BilanNettoyage> {
     jeton = r.IsTruncated ? r.NextContinuationToken : undefined;
   } while (jeton);
   // 4. Images de la vitrine abandonnées (formulaire non enregistré)
+  const lectures = await Promise.all([
+    db.from("bureau").select("photo_cle").not("photo_cle", "is", null),
+    db.from("actualites").select("image_cle").not("image_cle", "is", null),
+    db.from("album_photos").select("image_cle"),
+  ]);
+  const echec = lectures.find((l) => l.error);
+  if (echec)
+    throw new Error(`Images de la vitrine illisibles : ${echec.error!.message}`);
   const [{ data: photos }, { data: images }, { data: photosAlbums }] =
-    await Promise.all([
-      db.from("bureau").select("photo_cle").not("photo_cle", "is", null),
-      db.from("actualites").select("image_cle").not("image_cle", "is", null),
-      db.from("album_photos").select("image_cle"),
-    ]);
+    lectures;
   for (const x of photos ?? []) utilisees.add(x.photo_cle as string);
   for (const x of images ?? []) utilisees.add(x.image_cle as string);
   for (const x of photosAlbums ?? []) utilisees.add(x.image_cle as string);

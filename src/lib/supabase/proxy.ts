@@ -89,7 +89,7 @@ export async function updateSession(request: NextRequest) {
 
   // Un utilisateur connecté n'a rien à faire sur les pages de connexion/inscription
   if (path === "/connexion" || path === "/inscription") {
-    return redirectTo("/compte");
+    return redirectTo("/");
   }
 
   return response;

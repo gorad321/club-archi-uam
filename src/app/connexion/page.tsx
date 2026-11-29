@@ -26,7 +26,7 @@ async function Contenu({
     suivant.startsWith("/") &&
     !suivant.startsWith("//")
       ? suivant
-      : "/compte";
+      : "/";
 
   return (
     <CarteFormulaire titre="Connexion">

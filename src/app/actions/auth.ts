@@ -22,7 +22,7 @@ async function getOrigin() {
 /** N'accepte que des chemins internes, pour éviter les redirections vers un autre site. */
 function cheminSur(
   suivant: FormDataEntryValue | string | null,
-  defaut = "/compte",
+  defaut = "/",
 ) {
   const s = typeof suivant === "string" ? suivant : "";
   return s.startsWith("/") && !s.startsWith("//") ? s : defaut;
@@ -72,7 +72,7 @@ export async function inscription(
     password: motDePasse,
     options: {
       data: { nom_complet: nom, annee_etude: annee || null },
-      emailRedirectTo: `${await getOrigin()}/auth/callback?suivant=/compte`,
+      emailRedirectTo: `${await getOrigin()}/auth/callback?suivant=/`,
     },
   });
 
@@ -95,7 +95,7 @@ export async function renvoyerConfirmation(
     type: "signup",
     email,
     options: {
-      emailRedirectTo: `${await getOrigin()}/auth/callback?suivant=/compte`,
+      emailRedirectTo: `${await getOrigin()}/auth/callback?suivant=/`,
     },
   });
   if (error) {
